@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>PayPlan Ledger</title>
   <meta name="theme-color" content="#070a14" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -2254,6 +2254,7 @@
       align-items: center;
     }
     .action-row-btns .edit-btn,
+    .action-row-btns .receipt-btn,
     .action-row-btns .delete-btn {
       padding: 5px 7px;
       font-size: 0.75rem;
@@ -2271,12 +2272,15 @@
       box-shadow: none;
     }
     .action-row-btns .edit-btn::before,
+    .action-row-btns .receipt-btn::before,
     .action-row-btns .delete-btn::before { display: none; }
-    .action-row-btns .edit-btn {
+    .action-row-btns .edit-btn,
+    .action-row-btns .receipt-btn {
       color: var(--accent);
       background: var(--accent-soft);
     }
-    .action-row-btns .edit-btn:hover {
+    .action-row-btns .edit-btn:hover,
+    .action-row-btns .receipt-btn:hover {
       background: var(--accent);
       color: white;
       transform: scale(1.05);
@@ -3306,6 +3310,39 @@
       border-radius: 10px;
     }
     ::-webkit-scrollbar-thumb:hover { background: var(--text-3); }
+  
+    /* ===== v2 navigation: 5 tabs, bottom bar on phones ===== */
+    .app-sidebar .nav-icons button .nav-svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+    .app-sidebar .nav-icons button .nav-icon-label { opacity: 1; text-transform: none; font-size: 0.62rem; letter-spacing: 0.2px; }
+    .seg-tabs { display: flex; gap: 4px; padding: 4px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 14px; }
+    .seg-tabs button { flex: 1; width: auto; margin: 0; padding: 9px 10px; font-size: 0.82rem; font-weight: 700; border-radius: 11px; background: transparent; color: var(--text-2); border: none; box-shadow: none; cursor: pointer; font-family: inherit; }
+    .seg-tabs button.active { background: var(--primary-gradient); color: #fff; }
+    .contact-badge.wa { background: rgba(37, 211, 102, 0.12); border: 1px solid rgba(37, 211, 102, 0.4); color: #16a34a; }
+    @media (max-width: 900px) {
+      .app-sidebar { top: auto; left: 0; right: 0; bottom: 0; width: 100%; height: calc(66px + env(safe-area-inset-bottom, 0px)); flex-direction: row; justify-content: center; padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); border-right: none; border-top: 1px solid var(--border); transform: none !important; overflow: visible; }
+      .app-sidebar .logo, .app-sidebar .sidebar-close-btn, .app-sidebar .sidebar-footer { display: none !important; }
+      .app-sidebar .nav-icons { flex-direction: row; justify-content: space-around; align-items: stretch; width: 100%; max-width: 560px; padding: 0; gap: 2px; }
+      .app-sidebar .nav-icons button { flex: 1; width: auto; padding: 6px 0; gap: 3px; border-radius: 12px; }
+      .app-sidebar .nav-icons button.nav-pay, .app-sidebar .nav-icons button.nav-pay:hover { flex: 0 0 64px; margin-top: -20px; border-radius: 18px; background: var(--primary-gradient); color: #fff; box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4); padding: 9px 0 7px; }
+      .app-sidebar .nav-icons button.nav-pay.active { outline: 3px solid var(--bg-elevated); }
+      .floating-menu-btn { display: none !important; }
+      #sidebarBackdrop { display: none !important; }
+      .main-content, body.sidebar-closed .main-content { margin-left: 0 !important; padding-left: 16px; padding-right: 16px; padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
+      body.sidebar-closed .sticky-header .greeting { padding-left: 0 !important; }
+      .toast-container { bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }
+    }
+  
+    .hist-meta { font-size: 0.66rem; color: var(--text-3); font-weight: 500; margin-top: 2px; }
+    .wa-row { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .fee-row { margin-top: 6px; }
+    #receiptText { white-space: pre-wrap; text-align: left; font-size: 0.82rem; line-height: 1.6; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; margin: 8px 0 14px; max-height: 42vh; overflow: auto; -webkit-user-select: text; user-select: text; color: var(--text); }
+    .backup-nudge { display: none; margin-bottom: 12px; padding: 12px 14px; border-radius: var(--radius); background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.4); font-size: 0.8rem; line-height: 1.5; color: var(--text); }
+    .backup-nudge.show { display: block; }
+    .backup-nudge button { width: auto; margin-top: 8px; }
+    .cloud-status { font-size: 0.74rem; color: var(--text-3); margin-top: 8px; line-height: 1.5; }
+      #receiptModal .modal-buttons { flex-direction: column; gap: 8px; }
+    #receiptModal .modal-buttons button { width: 100%; }
+      .seg-tabs button::before, .seg-tabs button::after, .app-sidebar .nav-icons button::before, .app-sidebar .nav-icons button::after { display: none !important; }
   </style>
 </head>
 <body>
@@ -3413,9 +3450,10 @@
         This will <strong>permanently delete</strong> all your agreements and payment history.
       </p>
       <p style="color:var(--accent);font-size:0.78rem;margin-bottom:14px;font-weight:600;">You'll be able to set a new password afterwards.</p>
-      <p style="color:var(--danger);font-size:0.8rem;margin-bottom:14px;font-weight:600;">Are you absolutely sure?</p>
+      <p style="color:var(--text-2);font-size:0.78rem;margin-bottom:10px;line-height:1.5;">Have a backup? You can restore it afterwards. Type <strong>ERASE</strong> to confirm.</p>
+      <input type="text" id="fpTypeInput" class="modal-input" placeholder="Type ERASE" autocomplete="off" autocapitalize="characters" style="margin-bottom:14px;" />
       <div class="modal-buttons">
-        <button id="fpConfirmBtn" class="warning">Yes, Reset Everything</button>
+        <button id="fpConfirmBtn" class="warning" disabled>Erase everything</button>
         <button id="fpCancelBtn" class="outline">Cancel</button>
       </div>
     </div>
@@ -3439,6 +3477,20 @@
     </div>
   </div>
 
+  <div id="receiptModal" class="modal-overlay" style="z-index:21000;">
+    <div class="modal-card">
+      <button class="modal-close-btn" onclick="closeReceipt()">✕</button>
+      <div style="font-size:2.2rem;margin-bottom:10px;">🧾</div>
+      <div class="modal-title">Payment receipt</div>
+      <pre id="receiptText"></pre>
+      <div class="modal-buttons">
+        <button id="receiptWaBtn">💬 Send on WhatsApp</button>
+        <button id="receiptCopyBtn" class="outline">Copy text</button>
+        <button class="outline" onclick="closeReceipt()">Done</button>
+      </div>
+    </div>
+  </div>
+
   <div id="editRecordModal" class="modal-overlay" style="z-index:21000;">
     <div class="modal-card">
       <button class="modal-close-btn" onclick="closeEditRecordModal()">✕</button>
@@ -3456,6 +3508,16 @@
       <div class="form-group" style="text-align:left;">
         <label>💵 Amount Paid</label>
         <input type="number" id="editRecordPaid" class="modal-input" step="any" placeholder="0.00" />
+      </div>
+      <div class="form-group" style="text-align:left;">
+        <label>💳 Paid with</label>
+        <select id="editRecordMethod" class="modal-input">
+          <option value="">—</option><option>Cash</option><option>MTN MoMo</option><option>Telecel Cash</option><option>AT Money</option><option>Bank transfer</option><option>Other</option>
+        </select>
+      </div>
+      <div class="form-group" style="text-align:left;">
+        <label>🔖 Reference</label>
+        <input type="text" id="editRecordRef" class="modal-input" maxlength="40" />
       </div>
       <div class="modal-error" id="editRecordError"></div>
       <div class="modal-buttons">
@@ -3570,7 +3632,7 @@
     <div class="modal-card">
       <button class="modal-close-btn" onclick="document.getElementById('newAgreementModal').classList.remove('active')">✕</button>
       <div style="font-size:2.2rem;margin-bottom:10px;">📋</div>
-      <div class="modal-title">New Agreement</div>
+      <div class="modal-title">New Plan</div>
       <input type="text" id="newAgreementName" class="modal-input" placeholder="e.g. Toyota Corolla, Laptop, Land">
 
       <button type="button" class="party-details-toggle-btn" id="togglePartyDetailsBtn">👤 Add Customer & Guarantor Details</button>
@@ -3723,33 +3785,25 @@
       <button class="sidebar-close-btn" onclick="toggleSidebar()" aria-label="Close menu">✕</button>
       <div class="logo" id="sidebarLogo" onclick="switchSection('dashboard')">💼</div>
       <div class="nav-icons">
-        <button class="active" data-section="dashboard" onclick="switchSection('dashboard')">
-          <span class="nav-icon-emoji">📊</span>
+        <button class="active" data-section="dashboard" onclick="switchSection('dashboard')" aria-label="Home">
+          <svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
           <span class="nav-icon-label">Home</span>
         </button>
-        <button data-section="agreements" onclick="switchSection('agreements')">
-          <span class="nav-icon-emoji">📋</span>
-          <span class="nav-icon-label">Plans</span>
-        </button>
-        <button data-section="customers" onclick="switchSection('customers')">
-          <span class="nav-icon-emoji">👥</span>
+        <button data-section="customers" onclick="switchSection('customers')" aria-label="Customers">
+          <svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.2c2.4.3 4 2.2 4 4.8"/></svg>
           <span class="nav-icon-label">Customers</span>
         </button>
-        <button data-section="payment" onclick="switchSection('payment')">
-          <span class="nav-icon-emoji">💳</span>
+        <button class="nav-pay" data-section="payment" onclick="switchSection('payment')" aria-label="Pay">
+          <svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18"/><path d="M7 15h3"/></svg>
           <span class="nav-icon-label">Pay</span>
         </button>
-        <button data-section="history" onclick="switchSection('history')">
-          <span class="nav-icon-emoji">📜</span>
-          <span class="nav-icon-label">History</span>
-        </button>
-        <button data-section="pdf" onclick="switchSection('pdf')">
-          <span class="nav-icon-emoji">📊</span>
+        <button data-section="history" onclick="switchSection('history')" aria-label="Reports">
+          <svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10"/><path d="M12 20V4"/><path d="M19 20v-7"/></svg>
           <span class="nav-icon-label">Reports</span>
         </button>
-        <button data-section="settings" onclick="switchSection('settings')">
-          <span class="nav-icon-emoji">⚙️</span>
-          <span class="nav-icon-label">Settings</span>
+        <button data-section="settings" onclick="switchSection('settings')" aria-label="More">
+          <svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>
+          <span class="nav-icon-label">More</span>
         </button>
       </div>
       <div class="sidebar-footer">
@@ -3773,6 +3827,7 @@
       </div>
 
       <div class="section active" id="section-dashboard">
+        <div class="backup-nudge" id="backupNudge"><strong>💾 Back up your records</strong><br><span id="backupNudgeText"></span><br><button type="button" class="small-btn" onclick="backupNudgeAction()">Back up now</button></div>
         <div class="today-collections-card" id="todayCollectionsCard">
           <div class="tc-header">
             <div class="tc-title"><span>📅</span> Today's Collections</div>
@@ -3810,7 +3865,7 @@
               </div>
             </div>
             <div style="text-align:center;padding:12px;background:var(--surface-2);border-radius:var(--radius);color:var(--text-2);font-size:0.85rem;font-weight:600;border:1px solid var(--border);">
-              <span id="dashCurrentAgreement">No agreement selected</span>
+              <span id="dashCurrentAgreement">No plan selected</span>
             </div>
             <div id="dashboardRecoveryNudge" style="display:none;"></div>
           </div>
@@ -3850,9 +3905,10 @@
       </div>
 
       <div class="section" id="section-agreements">
+        <div class="seg-tabs"><button type="button" class="" onclick="switchSection('customers')">Customers</button><button type="button" class="active" onclick="switchSection('agreements')">Plans</button></div>
         <div class="card" id="card-agreements">
           <div class="card-header">
-            <h2><span class="card-icon">📋</span> Your Agreements</h2>
+            <h2><span class="card-icon">📋</span> Your Plans</h2>
             <div class="header-actions">
               <button class="expand-btn" onclick="openFullscreen('card-agreements','Agreements')">⛶</button>
               <span class="toggle-icon" onclick="event.stopPropagation();this.closest('.card').classList.toggle('collapsed')">▼</span>
@@ -3860,12 +3916,41 @@
           </div>
           <div class="card-body">
             <div id="agreementsList"></div>
-            <button id="addAgreementBtn" class="outline small-btn" style="width:auto;margin-top:8px;">➕ New Agreement</button>
+            <button id="addAgreementBtn" class="outline small-btn" style="width:auto;margin-top:8px;">➕ New Plan</button>
+          </div>
+        </div>
+
+        <div class="card" id="card-settings-schedule">
+          <div class="card-header">
+            <h2><span class="card-icon">⏰</span> Payment Schedule</h2>
+            <div class="header-actions">
+              <button class="expand-btn" onclick="openFullscreen('card-settings-schedule','Schedule')">⛶</button>
+              <span class="toggle-icon" onclick="event.stopPropagation();this.closest('.card').classList.toggle('collapsed')">▼</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="row-2col">
+              <div class="form-group"><label>📅 Next Due</label><input type="date" id="nextDueDate" /></div>
+              <div class="form-group"><label>💰 Installment</label><input type="number" id="installmentAmount" step="any" placeholder="0.00" /></div>
+            </div>
+            <div class="form-group">
+              <label>🔄 Frequency</label>
+              <select id="frequencySelect">
+                <option value="weekly">Weekly</option>
+                <option value="monthly">Monthly</option>
+              </select>
+            </div>
+            <div class="row-2col">
+              <div class="form-group"><label>⏳ Grace days</label><input type="number" id="graceDays" min="0" step="1" placeholder="0" /></div>
+              <div class="form-group"><label>⚠️ Late fee</label><input type="number" id="lateFeeAmount" step="any" placeholder="0.00" /></div>
+            </div>
+            <button id="saveScheduleBtn" class="outline small-btn" style="width:auto;">💾 Save Schedule</button>
           </div>
         </div>
       </div>
 
       <div class="section" id="section-customers">
+        <div class="seg-tabs"><button type="button" class="active" onclick="switchSection('customers')">Customers</button><button type="button" class="" onclick="switchSection('agreements')">Plans</button></div>
         <div class="card" id="card-customers-summary">
           <div class="card-header">
             <h2><span class="card-icon">📊</span> Business Snapshot</h2>
@@ -3946,13 +4031,17 @@
       <div class="section" id="section-payment">
         <div class="card" id="card-payment">
           <div class="card-header">
-            <h2><span class="card-icon">💳</span> <span id="currentAgreementNameDisplay">Select Agreement</span></h2>
+            <h2><span class="card-icon">💳</span> <span id="currentAgreementNameDisplay">Select a plan</span></h2>
             <div class="header-actions">
               <button class="expand-btn" onclick="openFullscreen('card-payment','Payment')">⛶</button>
               <span class="toggle-icon" onclick="event.stopPropagation();this.closest('.card').classList.toggle('collapsed')">▼</span>
             </div>
           </div>
           <div class="card-body">
+            <div class="form-group">
+              <label>👤 Customer / plan</label>
+              <select id="payPlanPicker"></select>
+            </div>
             <div id="paymentPartyInfo" style="display:none;margin-bottom:12px;"></div>
             <div class="form-group">
               <label>📅 Payment Date</label>
@@ -3968,6 +4057,18 @@
                 <input type="number" id="amountPaid" step="any" placeholder="0.00" />
               </div>
             </div>
+            <div class="row-2col">
+              <div class="form-group">
+                <label>💳 Paid with</label>
+                <select id="payMethod">
+                  <option>Cash</option><option>MTN MoMo</option><option>Telecel Cash</option><option>AT Money</option><option>Bank transfer</option><option>Other</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>🔖 Reference</label>
+                <input type="text" id="payRef" placeholder="MoMo ID (optional)" maxlength="40" autocomplete="off" />
+              </div>
+            </div>
             <div class="result-panel">
               <div>🏷️ Contract Amount <strong id="totalHireDisplay">0</strong></div>
               <div>✅ Total Paid <strong id="totalPaidDisplay">0</strong></div>
@@ -3980,6 +4081,7 @@
       </div>
 
       <div class="section" id="section-history">
+        <div class="seg-tabs"><button type="button" class="active" onclick="switchSection('history')">Payments</button><button type="button" class="" onclick="switchSection('pdf')">Statements</button></div>
         <div class="card" id="card-history">
           <div class="card-header">
             <h2><span class="card-icon">📜</span> Payment History</h2>
@@ -4003,7 +4105,7 @@
             <div class="history-table">
               <table>
                 <thead><tr><th>Date</th><th>Contract</th><th>Paid</th><th>Total</th><th>Balance</th><th></th></tr></thead>
-                <tbody id="historyBody"><tr><td colspan="6" style="text-align:center;color:var(--text-3);padding:28px;">Select an agreement</td></tr></tbody>
+                <tbody id="historyBody"><tr><td colspan="6" style="text-align:center;color:var(--text-3);padding:28px;">Select a plan</td></tr></tbody>
               </table>
             </div>
             <div id="summaryStats" class="total-summary"><span>Total Paid: 0</span><span>Remaining: 0</span></div>
@@ -4013,6 +4115,7 @@
       </div>
 
       <div class="section" id="section-pdf">
+        <div class="seg-tabs"><button type="button" class="" onclick="switchSection('history')">Payments</button><button type="button" class="active" onclick="switchSection('pdf')">Statements</button></div>
         <div class="card" id="card-pdf">
           <div class="card-header">
             <h2><span class="card-icon">📊</span> PDF Reports</h2>
@@ -4160,30 +4263,33 @@
               </select>
             </div>
             <button id="saveCurrencyBtn" class="outline small-btn" style="width:auto;">💾 Apply Currency</button>
+            <button type="button" class="outline small-btn" style="width:auto;margin-left:8px;" onclick="toggleTheme()">🌗 Light / dark</button>
           </div>
         </div>
 
-        <div class="card" id="card-settings-schedule">
+        <div class="card" id="card-settings-cloud">
           <div class="card-header">
-            <h2><span class="card-icon">⏰</span> Payment Schedule</h2>
+            <h2><span class="card-icon">☁️</span> Cloud backup (Google Sheets)</h2>
             <div class="header-actions">
-              <button class="expand-btn" onclick="openFullscreen('card-settings-schedule','Schedule')">⛶</button>
               <span class="toggle-icon" onclick="event.stopPropagation();this.closest('.card').classList.toggle('collapsed')">▼</span>
             </div>
           </div>
           <div class="card-body">
-            <div class="row-2col">
-              <div class="form-group"><label>📅 Next Due</label><input type="date" id="nextDueDate" /></div>
-              <div class="form-group"><label>💰 Installment</label><input type="number" id="installmentAmount" step="any" placeholder="0.00" /></div>
+            <p class="cloud-status" style="margin:0 0 12px;">Saves your records to your own Google Sheet after every change, and keeps a readable list of plans and payments there.</p>
+            <div class="form-group"><label>🔗 Web app URL</label><input type="url" id="cloudUrl" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" /></div>
+            <div class="form-group"><label>🔑 Secret key</label><input type="text" id="cloudKey" placeholder="The same key you set in the script" autocomplete="off" /></div>
+            <button id="cloudSaveBtn" class="outline small-btn" style="width:auto;">💾 Save settings</button>
+            <button id="cloudNowBtn" class="small-btn" style="width:auto;margin-top:8px;">☁️ Back up now</button>
+            <button id="cloudRestoreBtn" class="outline small-btn" style="width:auto;margin-top:8px;">⬇️ Restore from cloud</button>
+            <button id="cloudCopyScriptBtn" class="outline small-btn" style="width:auto;margin-top:8px;">📋 Copy Apps Script</button>
+            <div class="cloud-status" id="cloudStatus"></div>
+            <div class="cloud-status" style="margin-top:12px;">
+              <strong>Set up once:</strong><br>
+              1. Create a Google Sheet, then open Extensions → Apps Script.<br>
+              2. Tap "Copy Apps Script" here, paste it over the old code, and change CHANGE-THIS-KEY to your own secret. Save.<br>
+              3. Deploy → New deployment → Web app. Run as: Me. Who has access: Anyone. Deploy and copy the Web app URL.<br>
+              4. Paste the URL and your secret above, tap Save settings, then Back up now.
             </div>
-            <div class="form-group">
-              <label>🔄 Frequency</label>
-              <select id="frequencySelect">
-                <option value="weekly">Weekly</option>
-                <option value="monthly">Monthly</option>
-              </select>
-            </div>
-            <button id="saveScheduleBtn" class="outline small-btn" style="width:auto;">💾 Save Schedule</button>
           </div>
         </div>
 
@@ -4770,7 +4876,7 @@
     const chartWrapper = document.getElementById('chartWrapper');
     let agreements = {};
     let currentAgreementId = null;
-    let currentCurrencySymbol = '$';
+    let currentCurrencySymbol = '₵';
     let celebrationShown = {};
     let editRecordTarget = null;
     let fullscreenData = null;
@@ -5281,6 +5387,7 @@
 
       if (customer.phone) {
         html += '<a class="contact-badge phone" href="tel:' + escapeHtmlPlain(customer.phone) + '" onclick="event.stopPropagation()">📞 ' + escapeHtmlPlain(customer.phone) + '</a>';
+        html += '<a class="contact-badge wa" href="' + waUrl(customer.phone, reminderText(ag)) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">💬 WhatsApp</a>';
       }
       if (includeGuarantor && guarantor.phone) {
         const rel = guarantor.relationship ? ' (' + escapeHtmlPlain(guarantor.relationship) + ')' : '';
@@ -5505,9 +5612,16 @@
       el.innerHTML = '';
     }
 
+    let _storageWarnAt = 0;
     function saveAgreements() {
-      localStorage.setItem('pmAgreements', JSON.stringify(agreements));
-      localStorage.setItem('pmCurrentId', currentAgreementId);
+      try {
+        localStorage.setItem('pmAgreements', JSON.stringify(agreements));
+        localStorage.setItem('pmCurrentId', currentAgreementId);
+      } catch (e) {
+        if (Date.now() - _storageWarnAt > 10000) { _storageWarnAt = Date.now(); showToast('⚠️ Phone storage is full. Changes may not be saved. Download a backup now.'); }
+        return;
+      }
+      if (typeof scheduleCloudBackup === 'function') scheduleCloudBackup();
     }
     function loadAgreements() {
       const raw = localStorage.getItem('pmAgreements');
@@ -5529,9 +5643,10 @@
     }
 
     function renderAgreementsList() {
+      if (typeof renderPlanPicker === 'function') renderPlanPicker();
       if (!agreementsListDiv) return;
       if (Object.keys(agreements).length === 0) {
-        agreementsListDiv.innerHTML = `<div style="text-align:center;padding:22px 16px;color:var(--text-2);"><div style="font-size:2.2rem;margin-bottom:6px;">📋</div><div style="font-weight:600;">No agreements yet</div><div style="font-size:0.72rem;margin-top:4px;color:var(--text-3);">Tap "New Agreement" to start</div></div>`;
+        agreementsListDiv.innerHTML = `<div style="text-align:center;padding:22px 16px;color:var(--text-2);"><div style="font-size:2.2rem;margin-bottom:6px;">📋</div><div style="font-weight:600;">No plans yet</div><div style="font-size:0.72rem;margin-top:4px;color:var(--text-3);">Tap "New Plan" to start</div></div>`;
         return;
       }
       const frag = document.createDocumentFragment();
@@ -5563,7 +5678,7 @@
       }
       agreementsListDiv.innerHTML = '';
       agreementsListDiv.appendChild(frag);
-      currentAgreementNameDisplay.textContent = (currentAgreementId && agreements[currentAgreementId]) ? agreements[currentAgreementId].name : 'Select Agreement';
+      currentAgreementNameDisplay.textContent = (currentAgreementId && agreements[currentAgreementId]) ? agreements[currentAgreementId].name : 'Select a plan';
       updateStickyHeader();
     }
     function startInlineEdit(id, nameSpan) {
@@ -5661,7 +5776,7 @@
       };
     }
     function createNewAgreement() {
-      const name = newAgreementNameInput.value.trim() || 'New Agreement';
+      const name = newAgreementNameInput.value.trim() || 'New Plan';
       const id = Date.now().toString();
       agreements[id] = {
         name,
@@ -5706,7 +5821,7 @@
       if (currentAgreementId && agreements[currentAgreementId]) {
         document.getElementById('dashCurrentAgreement').textContent = 'Current: ' + agreements[currentAgreementId].name;
       } else {
-        document.getElementById('dashCurrentAgreement').textContent = 'No agreement selected';
+        document.getElementById('dashCurrentAgreement').textContent = 'No plan selected';
       }
       updateRecoveryNudge();
       updateTodayCollections();
@@ -5915,7 +6030,7 @@
 
     function loadCurrentAgreementData() {
       if (!currentAgreementId || !agreements[currentAgreementId]) {
-        historyBody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-3);padding:28px;">Select an agreement</td></tr>';
+        historyBody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-3);padding:28px;">Select a plan</td></tr>';
         summaryStats.innerHTML = '<span>Total Paid: 0</span><span>Remaining: 0</span>';
         totalHireAmountInput.value = '';
         amountPaidInput.value = '';
@@ -5952,7 +6067,7 @@
       let run = 0, html = '', sum = 0, bal = 0, hire = 0;
       for (const r of sorted) {
         run += r.amountPaid; sum = run; hire = r.totalHireAmount; bal = hire - run;
-        html += `<tr><td>${r.date}</td><td>${formatCurrency(r.totalHireAmount)}</td><td>${formatCurrency(r.amountPaid)}</td><td>${formatCurrency(run)}</td><td style="color:${bal<0?'var(--danger)':'var(--text)'}">${formatCurrency(bal)}</td><td><div class="action-row-btns"><button class="edit-btn" data-id="${r.id}" title="Edit">✏️</button><button class="delete-btn" data-id="${r.id}" title="Delete">🗑️</button></div></td></tr>`;
+        html += `<tr><td>${r.date}${histMeta(r)}</td><td>${formatCurrency(r.totalHireAmount)}</td><td>${formatCurrency(r.amountPaid)}</td><td>${formatCurrency(run)}</td><td style="color:${bal<0?'var(--danger)':'var(--text)'}">${formatCurrency(bal)}</td><td><div class="action-row-btns">${r.charge ? '' : `<button class="receipt-btn" data-id="${r.id}" title="Receipt">🧾</button><button class="edit-btn" data-id="${r.id}" title="Edit">✏️</button>`}<button class="delete-btn" data-id="${r.id}" title="Delete">🗑️</button></div></td></tr>`;
       }
       historyBody.innerHTML = html;
       const isComplete = bal <= 0 && sum > 0;
@@ -6027,6 +6142,8 @@
       editRecordDate.value = record.date || '';
       editRecordHire.value = record.totalHireAmount || '';
       editRecordPaid.value = record.amountPaid || '';
+      document.getElementById('editRecordMethod').value = record.method || '';
+      document.getElementById('editRecordRef').value = record.ref || '';
       editRecordError.textContent = '';
       editRecordModal.classList.add('active');
     }
@@ -6046,6 +6163,7 @@
       const record = ag.records.find(r => r.id === recordId);
       if (record) {
         record.date = date; record.totalHireAmount = hire; record.amountPaid = paid;
+        record.method = document.getElementById('editRecordMethod').value; record.ref = document.getElementById('editRecordRef').value.trim();
         ag.totalHireAmount = hire;
         ag.records.sort((a, b) => new Date(a.date) - new Date(b.date));
         saveAgreements(); renderHistoryTable(ag.records);
@@ -6193,13 +6311,16 @@
       nextDueDateInput.value = s.nextDueDate || '';
       installmentAmountInput.value = s.installmentAmount || '';
       frequencySelect.value = s.frequency || 'monthly';
+      const _gd = document.getElementById('graceDays'), _lf = document.getElementById('lateFeeAmount');
+      if (_gd) _gd.value = s.graceDays || '';
+      if (_lf) _lf.value = s.lateFee || '';
       updateReminderDisplay();
     }
     function saveSchedule() {
-      if (!currentAgreementId) { showToast('No agreement selected'); return; }
+      if (!currentAgreementId) { showToast('No plan selected'); return; }
       const nd = nextDueDateInput.value, ia = parseFloat(installmentAmountInput.value);
       if (!nd || isNaN(ia) || ia <= 0) { showToast('Enter valid due date and amount'); return; }
-      agreements[currentAgreementId].schedule = { nextDueDate: nd, installmentAmount: ia, frequency: frequencySelect.value };
+      agreements[currentAgreementId].schedule = { nextDueDate: nd, installmentAmount: ia, frequency: frequencySelect.value, graceDays: Math.max(0, parseInt(document.getElementById('graceDays').value) || 0), lateFee: Math.max(0, parseFloat(document.getElementById('lateFeeAmount').value) || 0) };
       saveAgreements(); updateReminderDisplay();
       renderCustomers();
       updateTodayCollections();
@@ -6207,12 +6328,12 @@
     }
     function updateReminderDisplay() {
       if (!currentAgreementId || !agreements[currentAgreementId]) {
-        reminderDisplay.innerHTML = '<p>Select an agreement to see reminders.</p>';
+        reminderDisplay.innerHTML = '<p>Select a plan to see reminders.</p>';
         return;
       }
       const ag = agreements[currentAgreementId], s = ag.schedule;
       if (!s.nextDueDate || !s.installmentAmount) {
-        reminderDisplay.innerHTML = '<p>No schedule set. Use settings to set up reminders.</p>';
+        reminderDisplay.innerHTML = '<p>No schedule set. Add the next due date and installment under Customers → Plans.</p>';
         return;
       }
       const today = new Date(); today.setHours(0, 0, 0, 0);
@@ -6226,6 +6347,13 @@
       else if (diff <= 3) h += `<div class="reminder-warning">⏰ Due in ${diff} days!</div>`;
       else h += `<div>📅 Due in ${diff} days</div>`;
       h += `<div>💰 Remaining: ${formatCurrency(bal)}</div><div>🔄 Est. installments left: ${left}</div>`;
+      const lf = lateFeeInfo(ag);
+      if (lf.fee > 0 && lf.late) {
+        h += lf.applied
+          ? `<div class="fee-row">Late fee of ${formatCurrency(lf.fee)} already added.</div>`
+          : `<div class="fee-row reminder-warning">⚠️ Late fee due: ${formatCurrency(lf.fee)} <button type="button" class="outline small-btn" style="width:auto;margin-left:6px;" onclick="applyLateFee('${currentAgreementId}')">Add to balance</button></div>`;
+      }
+      h += `<div class="wa-row"><a class="contact-badge wa" href="${waUrl(getPartyData(ag).customer.phone, reminderText(ag))}" target="_blank" rel="noopener">💬 Remind on WhatsApp</a></div>`;
 
       const { customer, guarantor } = getPartyData(ag);
       if (customer.phone || guarantor.phone) {
@@ -6249,7 +6377,7 @@
     function loadCurrency() {
       const saved = localStorage.getItem('pmCurrencySymbol');
       const valid = ['$', '€', '£', '₦', '₵', '¥', '₹', 'R', 'KSh', 'AED', 'C$', 'A$'];
-      currentCurrencySymbol = (saved && valid.includes(saved)) ? saved : '$';
+      currentCurrencySymbol = (saved && valid.includes(saved)) ? saved : '₵';
       currencySelect.value = currentCurrencySymbol;
       refreshAllCurrencyDisplays();
     }
@@ -6269,8 +6397,153 @@
     }
 
     function resetForm() { dateInput.value = getTodayDate(); amountPaidInput.value = ''; updatePreviewForCurrent(); showToast('Form reset'); }
+    // ============================================================
+    //  v2: WhatsApp, receipts, late fees, plan picker
+    // ============================================================
+    function waPhone(p) {
+      let d = String(p || '').replace(/[^\d]/g, '');
+      if (!d) return '';
+      if (d.startsWith('00')) d = d.slice(2);
+      if (d.startsWith('233')) return d;
+      if (d.startsWith('0')) return '233' + d.slice(1);
+      if (d.length === 9) return '233' + d;
+      return d;
+    }
+    function waUrl(phone, text) {
+      return 'https://wa.me/' + waPhone(phone) + '?text=' + encodeURIComponent(text);
+    }
+    function bizName() { return (businessInfo && businessInfo.name) || 'PayPlan Ledger'; }
+    function planBalance(ag) { return (ag.totalHireAmount || 0) - calcTotals(ag.records || []).totalPaid; }
+    function daysUntilDue(ag) {
+      const s = ag.schedule;
+      if (!s || !s.nextDueDate) return null;
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const due = new Date(s.nextDueDate); due.setHours(0, 0, 0, 0);
+      return Math.ceil((due - today) / 86400000);
+    }
+    function lateFeeInfo(ag) {
+      const s = ag.schedule || {};
+      const fee = parseFloat(s.lateFee) || 0;
+      const grace = parseInt(s.graceDays) || 0;
+      const d = daysUntilDue(ag);
+      const late = d !== null && d < -grace && planBalance(ag) > 0;
+      const applied = !!(ag.feeAppliedFor && ag.feeAppliedFor === s.nextDueDate);
+      return { fee, grace, late, applied };
+    }
+    function reminderText(ag) {
+      const { customer } = getPartyData(ag);
+      const s = ag.schedule || {};
+      const d = daysUntilDue(ag);
+      const name = customer.name || 'there';
+      let when;
+      if (s.nextDueDate && s.installmentAmount) {
+        const amt = formatCurrency(s.installmentAmount);
+        if (d < 0) when = 'your payment of ' + amt + ' for ' + ag.name + ' was due on ' + s.nextDueDate + ' (' + Math.abs(d) + ' day' + (Math.abs(d) === 1 ? '' : 's') + ' ago)';
+        else if (d === 0) when = 'your payment of ' + amt + ' for ' + ag.name + ' is due today';
+        else when = 'your payment of ' + amt + ' for ' + ag.name + ' is due on ' + s.nextDueDate;
+      } else {
+        when = 'your balance for ' + ag.name + ' is still open';
+      }
+      let msg = 'Hello ' + name + ', a friendly reminder from ' + bizName() + ': ' + when + '. Outstanding balance: ' + formatCurrency(planBalance(ag)) + '.';
+      const lf = lateFeeInfo(ag);
+      if (lf.fee > 0 && lf.late) msg += ' A late fee of ' + formatCurrency(lf.fee) + ' applies.';
+      msg += ' Please pay by cash or MoMo and send us the reference. Thank you.';
+      return msg;
+    }
+    function applyLateFee(id) {
+      const ag = agreements[id];
+      if (!ag) return;
+      const info = lateFeeInfo(ag);
+      if (!info.fee || !info.late || info.applied) { showToast('No late fee to add'); return; }
+      showConfirm('Add a late fee of ' + formatCurrency(info.fee) + ' to ' + ag.name + '?', ok => {
+        if (!ok) return;
+        const hire = (ag.totalHireAmount || 0) + info.fee;
+        ag.records.push({ id: Date.now(), date: getTodayDate(), totalHireAmount: hire, amountPaid: 0, charge: info.fee, note: 'Late fee' });
+        ag.records.sort((a, b) => new Date(a.date) - new Date(b.date));
+        ag.totalHireAmount = hire;
+        ag.feeAppliedFor = ag.schedule.nextDueDate;
+        saveAgreements();
+        if (id === currentAgreementId) { loadCurrentAgreementData(); updatePreviewForCurrent(); updateChartForCurrent(); }
+        updateReminderDisplay(); updateDashboardStats(); renderCustomers(); updateTodayCollections(); renderPlanPicker();
+        showToast('Late fee added to balance');
+      });
+    }
+    function histMeta(r) {
+      if (r.charge) return '<div class="hist-meta">Late fee</div>';
+      if (r.method || r.ref) return '<div class="hist-meta">' + escapeHtml((r.method || '') + (r.ref ? ' · ' + r.ref : '')) + '</div>';
+      return '';
+    }
+    function receiptNo(r) { return 'R' + String(r.id).slice(-6); }
+    function receiptText(ag, r) {
+      const { customer } = getPartyData(ag);
+      const sorted = [...ag.records].sort((a, b) => new Date(a.date) - new Date(b.date));
+      let run = 0, hire = 0;
+      for (const x of sorted) { run += x.amountPaid; hire = x.totalHireAmount; if (x.id === r.id) break; }
+      return [
+        '*' + bizName() + '*',
+        'PAYMENT RECEIPT #' + receiptNo(r),
+        '',
+        'Customer: ' + (customer.name || '-'),
+        'Plan: ' + ag.name,
+        'Date: ' + r.date,
+        'Amount paid: ' + formatCurrency(r.amountPaid) + (r.method ? ' (' + r.method + (r.ref ? ', ref ' + r.ref : '') + ')' : ''),
+        'Total paid so far: ' + formatCurrency(run),
+        'Balance: ' + formatCurrency(Math.max(0, hire - run)),
+        '',
+        'Thank you!'
+      ].join('\n');
+    }
+    let _receiptCtx = null;
+    function showReceipt(agId, recId) {
+      const ag = agreements[agId];
+      const r = ag && ag.records.find(x => x.id === recId);
+      if (!r) return;
+      const text = receiptText(ag, r);
+      _receiptCtx = { text, phone: getPartyData(ag).customer.phone };
+      document.getElementById('receiptText').textContent = text;
+      document.getElementById('receiptModal').classList.add('active');
+    }
+    function closeReceipt() { document.getElementById('receiptModal').classList.remove('active'); }
+    document.addEventListener('click', function (e) {
+      const rb = e.target.closest && e.target.closest('.receipt-btn');
+      if (rb) { showReceipt(currentAgreementId, Number(rb.dataset.id)); return; }
+      if (e.target.id === 'receiptWaBtn' && _receiptCtx) { window.open(waUrl(_receiptCtx.phone, _receiptCtx.text), '_blank', 'noopener'); return; }
+      if (e.target.id === 'receiptCopyBtn' && _receiptCtx) {
+        try { navigator.clipboard.writeText(_receiptCtx.text).then(() => showToast('Receipt copied')); } catch (err) { showToast('Could not copy'); }
+      }
+    });
+    function renderPlanPicker() {
+      const sel = document.getElementById('payPlanPicker');
+      if (!sel) return;
+      const ids = Object.keys(agreements);
+      sel.innerHTML = '';
+      ids.forEach(id => {
+        const ag = agreements[id];
+        const c = getPartyData(ag).customer;
+        const o = document.createElement('option');
+        o.value = id;
+        o.textContent = (c.name ? c.name + ' — ' : '') + ag.name + ' (owes ' + formatCurrency(Math.max(0, planBalance(ag))) + ')';
+        if (id === currentAgreementId) o.selected = true;
+        sel.appendChild(o);
+      });
+    }
+    function prepPayScreen() {
+      renderPlanPicker();
+      const ag = agreements[currentAgreementId];
+      if (ag && ag.schedule && ag.schedule.installmentAmount && !amountPaidInput.value) {
+        amountPaidInput.value = ag.schedule.installmentAmount;
+        amountPaidInput.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    }
+    document.addEventListener('change', function (e) {
+      if (e.target && e.target.id === 'payPlanPicker' && agreements[e.target.value]) {
+        switchAgreement(e.target.value);
+        prepPayScreen();
+      }
+    });
+
     function saveRecord() {
-      if (!currentAgreementId) { showToast('No agreement selected'); return; }
+      if (!currentAgreementId) { showToast('No plan selected'); return; }
       const date = dateInput.value || getTodayDate();
       const hire = parseFloat(totalHireAmountInput.value) || 0;
       const paid = parseFloat(amountPaidInput.value) || 0;
@@ -6293,7 +6566,9 @@
     }
     function performSave(date, hire, paid) {
       const ag = agreements[currentAgreementId];
-      ag.records.push({ id: Date.now(), date, totalHireAmount: hire, amountPaid: paid });
+      const _pm = document.getElementById('payMethod'), _pr = document.getElementById('payRef');
+      const newRec = { id: Date.now(), date, totalHireAmount: hire, amountPaid: paid, method: _pm ? _pm.value : '', ref: _pr ? _pr.value.trim() : '' };
+      ag.records.push(newRec);
       ag.records.sort((a, b) => new Date(a.date) - new Date(b.date));
       ag.totalHireAmount = hire;
       saveAgreements(); renderHistoryTable(ag.records);
@@ -6304,9 +6579,12 @@
       renderCustomers();
       showToast(`✅ Saved — ${formatCurrency(paid)} on ${date}`);
       if (navigator.vibrate) navigator.vibrate(20);
+      if (_pr) _pr.value = '';
+      renderPlanPicker();
+      showReceipt(currentAgreementId, newRec.id);
     }
     function clearCurrentHistory() {
-      if (!currentAgreementId) { showToast('No agreement selected'); return; }
+      if (!currentAgreementId) { showToast('No plan selected'); return; }
       showConfirm('Delete ALL payment records? This cannot be undone.', ok => {
         if (!ok) return;
         agreements[currentAgreementId].records = [];
@@ -6420,7 +6698,7 @@
         showToast('Enter cash price and deposit first');
         return;
       }
-      const name = newAgreementNameInput.value.trim() || 'New Agreement';
+      const name = newAgreementNameInput.value.trim() || 'New Plan';
       const id = Date.now().toString();
       agreements[id] = {
         name,
@@ -6792,7 +7070,7 @@
         bal = hire - run;
         rows +=
           '<tr>' +
-            '<td class="c-date">' + r.date + '</td>' +
+            '<td class="c-date">' + r.date + (r.charge ? '<br><small>Late fee</small>' : ((r.method || r.ref) ? '<br><small>' + escapeHtml((r.method || '') + (r.ref ? ' · ' + r.ref : '')) + '</small>' : '')) + '</td>' +
             '<td class="c-num">' + formatCurrency(r.totalHireAmount) + '</td>' +
             '<td class="c-num">' + formatCurrency(r.amountPaid) + '</td>' +
             '<td class="c-num c-total">' + formatCurrency(run) + '</td>' +
@@ -7125,7 +7403,7 @@
     }
 
     async function requestPDF(records, baseTitle) {
-      if (!currentAgreementId) { showToast('No agreement selected'); return; }
+      if (!currentAgreementId) { showToast('No plan selected'); return; }
       const ag = agreements[currentAgreementId];
       const currentName = ag.name;
       const { customer, guarantor } = getPartyData(ag);
@@ -7165,13 +7443,13 @@
     }
 
     async function handleDownloadFull() {
-      if (!currentAgreementId) { showToast('No agreement selected'); return; }
+      if (!currentAgreementId) { showToast('No plan selected'); return; }
       const r = agreements[currentAgreementId].records;
       if (!r.length) { showToast('No records to export'); return; }
       await requestPDF(r, 'Full Payment History');
     }
     async function handleDownloadRange() {
-      if (!currentAgreementId) { showToast('No agreement selected'); return; }
+      if (!currentAgreementId) { showToast('No plan selected'); return; }
       const s = reportStartDate.value, e = reportEndDate.value;
       if (!s || !e) { showToast('Select a date range'); return; }
       const f = agreements[currentAgreementId].records.filter(r => r.date >= s && r.date <= e);
@@ -7224,6 +7502,110 @@
       showToast('Search cleared');
     }
 
+    // ============================================================
+    //  v2: Google Sheets cloud backup + backup reminder
+    // ============================================================
+    const CLOUD_SCRIPT = "// PayPlan Ledger cloud backup\n// Paste this into Extensions > Apps Script in your Google Sheet, change SECRET, then Deploy as a Web app.\nvar SECRET = 'CHANGE-THIS-KEY';\nvar CHUNK = 45000;\n\nfunction doPost(e) {\n  try {\n    var data = JSON.parse(e.postData.contents);\n    if (data.key !== SECRET) return out({ ok: false, error: 'Wrong key' });\n    if (data.action === 'backup') {\n      saveBackup(data.backup);\n      if (data.rows) writeReadable(data.rows);\n      return out({ ok: true });\n    }\n    return out({ ok: false, error: 'Unknown action' });\n  } catch (err) {\n    return out({ ok: false, error: String(err) });\n  }\n}\n\nfunction doGet(e) {\n  try {\n    if (!e.parameter || e.parameter.key !== SECRET) return out({ ok: false, error: 'Wrong key' });\n    if (e.parameter.action === 'latest') return out({ ok: true, backup: loadBackup() });\n    return out({ ok: true, message: 'PayPlan Ledger backup is running' });\n  } catch (err) {\n    return out({ ok: false, error: String(err) });\n  }\n}\n\nfunction out(o) {\n  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);\n}\n\nfunction sheet(name) {\n  var ss = SpreadsheetApp.getActiveSpreadsheet();\n  return ss.getSheetByName(name) || ss.insertSheet(name);\n}\n\nfunction saveBackup(b) {\n  var s = sheet('Backup_Data');\n  var today = new Date().toISOString().substring(0, 10);\n  var prev = String(s.getRange(1, 2).getValue() || '');\n  if (prev.indexOf('v1|') === 0 && prev.substring(3, 13) !== today && s.getLastRow() > 1) {\n    var p = sheet('Backup_Previous_Day');\n    p.clear();\n    var old = s.getRange(1, 1, s.getLastRow(), 2).getValues();\n    p.getRange(1, 1, old.length, 2).setValues(old);\n  }\n  var text = JSON.stringify(b);\n  var parts = [];\n  for (var i = 0; i < text.length; i += CHUNK) parts.push([text.substring(i, i + CHUNK), '']);\n  s.clear();\n  s.getRange(1, 1, 1, 2).setValues([['Saved at', 'v1|' + new Date().toISOString()]]);\n  s.getRange(2, 1, parts.length, 2).setValues(parts);\n}\n\nfunction loadBackup() {\n  var s = sheet('Backup_Data');\n  var n = s.getLastRow();\n  if (n < 2) return null;\n  var vals = s.getRange(2, 1, n - 1, 1).getValues();\n  var text = '';\n  for (var i = 0; i < vals.length; i++) text += vals[i][0];\n  return JSON.parse(text);\n}\n\nfunction writeReadable(rows) {\n  fill(sheet('Plans'), rows.plans);\n  fill(sheet('Payments'), rows.payments);\n}\n\nfunction fill(s, table) {\n  s.clear();\n  if (!table || !table.length) return;\n  s.getRange(1, 1, table.length, table[0].length).setValues(table);\n  s.getRange(1, 1, 1, table[0].length).setFontWeight('bold');\n  s.setFrozenRows(1);\n}\n";
+    function cloudCfg() { return { url: (localStorage.getItem('pmCloudUrl') || '').trim(), key: (localStorage.getItem('pmCloudKey') || '').trim() }; }
+    function setCloudStatus(m) { const el = document.getElementById('cloudStatus'); if (el) el.textContent = m; }
+    function buildBackupObject(forCloud) {
+      const bi = Object.assign({}, businessInfo || {});
+      if (forCloud) delete bi.logo;
+      return { version: 1, app: 'PayPlan Ledger', timestamp: new Date().toISOString(), deviceId: getDeviceId(), agreements: agreements, currentAgreementId: currentAgreementId, currencySymbol: currentCurrencySymbol, theme: document.body.classList.contains('dark') ? 'dark' : 'light', businessInfo: bi };
+    }
+    function buildSheetRows() {
+      const plans = [['Customer', 'Phone', 'Plan', 'Contract', 'Paid', 'Balance', 'Next due', 'Installment']];
+      const payments = [['Customer', 'Plan', 'Date', 'Amount paid', 'Method', 'Reference', 'Note']];
+      for (const id in agreements) {
+        const ag = agreements[id], c = getPartyData(ag).customer, s = ag.schedule || {};
+        const paid = calcTotals(ag.records || []).totalPaid;
+        plans.push([c.name || '', c.phone || '', ag.name || '', ag.totalHireAmount || 0, paid, (ag.totalHireAmount || 0) - paid, s.nextDueDate || '', s.installmentAmount || '']);
+        for (const r of (ag.records || [])) payments.push([c.name || '', ag.name || '', r.date, r.amountPaid, r.method || '', r.ref || '', r.charge ? 'Late fee ' + r.charge : '']);
+      }
+      return { plans, payments };
+    }
+    async function pushCloudBackup(silent) {
+      const cfg = cloudCfg();
+      if (!cfg.url || !cfg.key) { if (!silent) showToast('Add your Web app URL and secret key first'); return false; }
+      setCloudStatus('Backing up…');
+      try {
+        const res = await fetch(cfg.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ key: cfg.key, action: 'backup', backup: buildBackupObject(true), rows: buildSheetRows() }) });
+        const j = await res.json();
+        if (!j.ok) throw new Error(j.error || 'Rejected');
+        localStorage.setItem('pmLastBackup', new Date().toISOString());
+        setCloudStatus('Last cloud backup: ' + new Date().toLocaleString());
+        updateBackupNudge();
+        if (!silent) showToast('☁️ Backed up to Google Sheets');
+        return true;
+      } catch (e) {
+        setCloudStatus('Cloud backup failed: ' + (e.message || e) + '. Check internet, URL and secret key.');
+        if (!silent) showToast('❌ Cloud backup failed');
+        return false;
+      }
+    }
+    let _cloudTimer = null;
+    function scheduleCloudBackup() {
+      const cfg = cloudCfg();
+      if (!cfg.url || !cfg.key) return;
+      clearTimeout(_cloudTimer);
+      _cloudTimer = setTimeout(() => pushCloudBackup(true), 20000);
+    }
+    async function restoreFromCloud() {
+      const cfg = cloudCfg();
+      if (!cfg.url || !cfg.key) { showToast('Add your Web app URL and secret key first'); return; }
+      setCloudStatus('Fetching backup…');
+      try {
+        const res = await fetch(cfg.url + (cfg.url.indexOf('?') > -1 ? '&' : '?') + 'action=latest&key=' + encodeURIComponent(cfg.key));
+        const j = await res.json();
+        if (!j.ok || !j.backup) throw new Error(j.error || 'No backup found yet');
+        setCloudStatus('');
+        importBackupObject(j.backup);
+      } catch (e) {
+        setCloudStatus('Restore failed: ' + (e.message || e));
+        showToast('❌ Restore failed');
+      }
+    }
+    function loadCloudSettings() {
+      const cfg = cloudCfg();
+      const u = document.getElementById('cloudUrl'), k = document.getElementById('cloudKey');
+      if (u) u.value = cfg.url; if (k) k.value = cfg.key;
+      const lb = localStorage.getItem('pmLastBackup');
+      setCloudStatus(lb ? 'Last backup: ' + new Date(lb).toLocaleString() : 'No backup yet.');
+    }
+    function updateBackupNudge() {
+      const el = document.getElementById('backupNudge'); if (!el) return;
+      const has = Object.keys(agreements || {}).some(id => (agreements[id].records || []).length || getPartyData(agreements[id]).customer.name);
+      const lb = localStorage.getItem('pmLastBackup');
+      const days = lb ? Math.floor((Date.now() - new Date(lb).getTime()) / 86400000) : null;
+      const show = has && (days === null || days >= 7);
+      el.classList.toggle('show', !!show);
+      const tx = document.getElementById('backupNudgeText');
+      if (tx) tx.textContent = days === null ? 'You have not backed up yet. If this phone is lost or reset, your records are gone.' : 'Last backup was ' + days + ' days ago.';
+    }
+    function backupNudgeAction() {
+      const cfg = cloudCfg();
+      if (cfg.url && cfg.key) pushCloudBackup(false); else exportBackup();
+    }
+    document.addEventListener('click', function (e) {
+      const id = e.target && e.target.id;
+      if (id === 'cloudSaveBtn') {
+        localStorage.setItem('pmCloudUrl', document.getElementById('cloudUrl').value.trim());
+        localStorage.setItem('pmCloudKey', document.getElementById('cloudKey').value.trim());
+        showToast('Cloud settings saved');
+      } else if (id === 'cloudNowBtn') {
+        localStorage.setItem('pmCloudUrl', document.getElementById('cloudUrl').value.trim());
+        localStorage.setItem('pmCloudKey', document.getElementById('cloudKey').value.trim());
+        pushCloudBackup(false);
+      } else if (id === 'cloudRestoreBtn') {
+        localStorage.setItem('pmCloudUrl', document.getElementById('cloudUrl').value.trim());
+        localStorage.setItem('pmCloudKey', document.getElementById('cloudKey').value.trim());
+        restoreFromCloud();
+      } else if (id === 'cloudCopyScriptBtn') {
+        try { navigator.clipboard.writeText(CLOUD_SCRIPT).then(() => showToast('Script copied. Paste it into Apps Script.')); } catch (err) { showToast('Could not copy'); }
+      }
+    });
+    window.addEventListener('load', () => setTimeout(updateBackupNudge, 1500));
+
     function exportBackup() {
       const backup = {
         version: 1,
@@ -7243,15 +7625,13 @@
       backupDownloadLink.download = 'PayPlan_Ledger_Backup_' + new Date().toISOString().slice(0, 10) + '.json';
       backupDownloadLink.click();
       setTimeout(() => { URL.revokeObjectURL(url); }, 5000);
+      try { localStorage.setItem('pmLastBackup', new Date().toISOString()); } catch (e) {}
+      updateBackupNudge();
       showToast('💾 Backup downloaded');
     }
-    function importBackup(file) {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const backup = JSON.parse(e.target.result);
-          if (!backup.agreements || !backup.version) throw new Error('Invalid');
-          showConfirm('Restore this backup? All current data will be replaced.', (ok) => {
+    function importBackupObject(backup) {
+      if (!backup || !backup.agreements || !backup.version) { showToast('❌ Invalid backup'); return; }
+      showConfirm('Restore this backup? All current data will be replaced.', (ok) => {
             if (!ok) return;
             agreements = backup.agreements;
             currentAgreementId = backup.currentAgreementId || Object.keys(agreements)[0];
@@ -7263,8 +7643,9 @@
             }
             localStorage.setItem('pmTheme', backup.theme || 'dark');
             if (backup.businessInfo) {
+              const _prevLogo = (businessInfo && businessInfo.logo) || '';
               businessInfo = backup.businessInfo;
-              if (!businessInfo.logo) businessInfo.logo = '';
+              if (!businessInfo.logo) businessInfo.logo = _prevLogo;
               localStorage.setItem('pmBusinessInfo', JSON.stringify(businessInfo));
               if (businessNameInput) businessNameInput.value = businessInfo.name || '';
               if (businessPhoneInput) businessPhoneInput.value = businessInfo.phone || '';
@@ -7291,17 +7672,55 @@
             welcomeModal.classList.remove('active');
             showToast('✅ Data restored');
           });
+    }
+
+    function importBackup(file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const backup = JSON.parse(e.target.result);
+          importBackupObject(backup);
         } catch (err) { showToast('❌ Invalid backup file'); }
       };
       reader.readAsText(file);
     }
 
     let storedPassword = '';
-    try { storedPassword = localStorage.getItem('pmAppPassword') || ''; } catch (e) {}
+    try { storedPassword = localStorage.getItem('pmAppPwHash') || localStorage.getItem('pmAppPassword') || ''; } catch (e) {}
     let _appUnlocked = false;
 
-    function setPassword(p) { localStorage.setItem('pmAppPassword', p); storedPassword = p; }
-    function checkPassword(p) { return p === storedPassword; }
+    function _hex(buf) { return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join(''); }
+    async function _hashPw(p, saltHex) {
+      const enc = new TextEncoder();
+      if (window.crypto && crypto.subtle) {
+        const km = await crypto.subtle.importKey('raw', enc.encode(p), 'PBKDF2', false, ['deriveBits']);
+        const salt = Uint8Array.from(saltHex.match(/../g).map(h => parseInt(h, 16)));
+        const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 150000, hash: 'SHA-256' }, km, 256);
+        return 'p1:' + _hex(bits);
+      }
+      let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+      const s = saltHex + p;
+      for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      return 'f1:' + (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
+    }
+    async function setPassword(p) {
+      const salt = _hex(crypto.getRandomValues(new Uint8Array(16)));
+      const h = await _hashPw(p, salt);
+      localStorage.setItem('pmAppPwHash', salt + '$' + h);
+      localStorage.removeItem('pmAppPassword');
+      storedPassword = 'set';
+    }
+    async function checkPassword(p) {
+      const rec = localStorage.getItem('pmAppPwHash');
+      if (rec) { const i = rec.indexOf('$'); return (await _hashPw(p, rec.slice(0, i))) === rec.slice(i + 1); }
+      const legacy = localStorage.getItem('pmAppPassword');
+      if (legacy && legacy === p) { await setPassword(p); return true; }
+      return false;
+    }
+    let _pwFails = 0;
+    function _lockWait() { const u = parseInt(localStorage.getItem('pmLockUntil') || '0'); return Math.max(0, Math.ceil((u - Date.now()) / 1000)); }
     function showLockScreen(isFirstTime) {
       const lock = document.getElementById('lockScreen');
       const subtitle = document.getElementById('lockSubtitle');
@@ -7378,7 +7797,7 @@
       else { input.type = 'password'; eyeBtn.textContent = '👁'; }
       input.focus();
     }
-    function handlePasswordSubmit() {
+    async function handlePasswordSubmit() {
       const v = document.getElementById('passwordInput').value;
       const errEl = document.getElementById('passwordError');
       const input = document.getElementById('passwordInput');
@@ -7386,18 +7805,23 @@
       const btn = document.getElementById('passwordSubmitBtn');
       errEl.textContent = ''; input.classList.remove('error');
       if (!storedPassword) {
-        if (v.length < 3) { errEl.textContent = 'Password must be at least 3 characters'; input.classList.add('error'); return; }
-        setPassword(v);
+        if (v.length < 4) { errEl.textContent = 'Password must be at least 4 characters'; input.classList.add('error'); return; }
+        await setPassword(v);
         if (icon) { icon.textContent = '🔓'; icon.classList.add('unlocking'); }
         btn.textContent = 'Welcome!'; btn.classList.add('loading');
         setTimeout(() => { hideLoader(); hideLockScreen(); }, 400);
       } else {
-        if (checkPassword(v)) {
+        const wait = _lockWait();
+        if (wait > 0) { errEl.textContent = 'Too many tries. Wait ' + wait + ' seconds.'; input.value = ''; return; }
+        if (await checkPassword(v)) {
+          _pwFails = 0;
           if (icon) { icon.textContent = '🔓'; icon.classList.add('unlocking'); }
           btn.textContent = 'Unlocking...'; btn.classList.add('loading');
           setTimeout(() => { hideLockScreen(); }, 300);
         } else {
-          errEl.textContent = 'Incorrect password. Try again.';
+          _pwFails++;
+          if (_pwFails >= 5) { localStorage.setItem('pmLockUntil', String(Date.now() + 30000)); _pwFails = 0; errEl.textContent = 'Too many tries. Wait 30 seconds.'; }
+          else errEl.textContent = 'Incorrect password. Try again.';
           input.classList.add('error'); input.value = '';
           setTimeout(() => { input.classList.remove('error'); }, 600);
         }
@@ -7410,26 +7834,34 @@
       document.getElementById('cpError').textContent = '';
       changePasswordModal.classList.add('active');
     }
-    function openForgotPasswordModal() { forgotPasswordModal.classList.add('active'); }
+    function openForgotPasswordModal() {
+      const ti = document.getElementById('fpTypeInput'); if (ti) ti.value = '';
+      document.getElementById('fpConfirmBtn').disabled = true;
+      forgotPasswordModal.classList.add('active');
+    }
+    document.getElementById('fpTypeInput').addEventListener('input', e => {
+      document.getElementById('fpConfirmBtn').disabled = e.target.value.trim().toUpperCase() !== 'ERASE';
+    });
 
     document.getElementById('cpCancelBtn').addEventListener('click', () => changePasswordModal.classList.remove('active'));
     document.getElementById('fpCancelBtn').addEventListener('click', () => forgotPasswordModal.classList.remove('active'));
-    document.getElementById('cpConfirmBtn').addEventListener('click', () => {
+    document.getElementById('cpConfirmBtn').addEventListener('click', async () => {
       const current = document.getElementById('cpCurrent').value;
       const newPass = document.getElementById('cpNew').value;
       const confirm = document.getElementById('cpConfirm').value;
       const errEl = document.getElementById('cpError');
       errEl.textContent = '';
-      if (!checkPassword(current)) { errEl.textContent = 'Current password is incorrect.'; return; }
-      if (newPass.length < 3) { errEl.textContent = 'Min 3 characters.'; return; }
+      if (!(await checkPassword(current))) { errEl.textContent = 'Current password is incorrect.'; return; }
+      if (newPass.length < 4) { errEl.textContent = 'Min 4 characters.'; return; }
       if (newPass !== confirm) { errEl.textContent = 'Passwords do not match.'; return; }
-      setPassword(newPass);
+      await setPassword(newPass);
       changePasswordModal.classList.remove('active');
       showToast('Password changed');
       document.getElementById('passwordInput').value = '';
       showLockScreen(false);
     });
     document.getElementById('fpConfirmBtn').addEventListener('click', () => {
+      if (document.getElementById('fpTypeInput').value.trim().toUpperCase() !== 'ERASE') return;
       const deviceId = getDeviceId();
       localStorage.clear();
       localStorage.setItem('pmDeviceId', deviceId);
@@ -7457,19 +7889,11 @@
       localStorage.setItem('pmSidebarHidden', isHidden ? 'true' : 'false');
     }
 
-    function closeSidebarIfMobile() {
-      if (window.innerWidth <= 900) {
-        appSidebar.classList.add('sidebar-hidden');
-        document.body.classList.add('sidebar-closed');
-        floatingMenuBtn.classList.add('visible');
-        sidebarBackdrop.classList.remove('visible');
-        localStorage.setItem('pmSidebarHidden', 'true');
-      }
-    }
+    function closeSidebarIfMobile() { /* phones use a permanent bottom tab bar */ }
 
     function restoreSidebarState() {
       const isHidden = localStorage.getItem('pmSidebarHidden') === 'true';
-      if (isHidden || window.innerWidth <= 900) {
+      if (isHidden && window.innerWidth > 900) {
         appSidebar.classList.add('sidebar-hidden');
         document.body.classList.add('sidebar-closed');
         floatingMenuBtn.classList.add('visible');
@@ -7540,14 +7964,16 @@
       if (target) target.classList.add('active');
 
       document.querySelectorAll('.nav-icons button').forEach(el => el.classList.remove('active'));
-      const btn = document.querySelector('.nav-icons button[data-section="' + sectionId + '"]');
+      const navId = ({ agreements: 'customers', pdf: 'history' })[sectionId] || sectionId;
+      const btn = document.querySelector('.nav-icons button[data-section="' + navId + '"]');
       if (btn) btn.classList.add('active');
 
-      if (sectionId === 'dashboard') setTimeout(() => { updateChartForCurrent(); updateDashboardStats(); updateTodayCollections(); }, 60);
+      if (sectionId === 'dashboard') setTimeout(() => { updateBackupNudge(); updateChartForCurrent(); updateDashboardStats(); updateTodayCollections(); }, 60);
       if (sectionId === 'history' && currentAgreementId && agreements[currentAgreementId]) {
         renderHistoryTable(agreements[currentAgreementId].records);
       }
       if (sectionId === 'settings') {
+        if (typeof loadCloudSettings === 'function') loadCloudSettings();
         updateRecoveryTimestampDisplay();
         updateInstallStatusUI();
         loadBusinessInfo();
@@ -7557,7 +7983,9 @@
       }
       if (sectionId === 'payment') {
         renderPaymentPartyInfo();
+        if (typeof prepPayScreen === 'function') prepPayScreen();
       }
+      if (sectionId === 'agreements') { loadScheduleIntoForm(); }
 
       closeSidebarIfMobile();
 
