@@ -1,67 +1,77 @@
-const CACHE = 'payplan-ledger-v22';
-const PRECACHE_URLS = ['./', './index.html', './icon-192.png', './icon-512.png'];
+// PayPlan Ledger service worker: lets the app open and work with no internet
+// after the first visit. Change CACHE each time you upload a new index.html.
+const CACHE = 'payplan-v3';
+const CDN_HOST = 'cdn.jsdelivr.net';
+const PRECACHE = [
+  './', './index.html', './manifest.json', './icon-192.png',
+  './lib/chart.umd.min.js', './lib/jspdf.umd.min.js', './lib/html2canvas.min.js',
+  'https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js',
+  'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js',
+  'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'
+];
 
-self.addEventListener('install', function(e) {
-  self.skipWaiting();
-  e.waitUntil(
-    caches.open(CACHE).then(function(cache) {
-      return cache.addAll(PRECACHE_URLS).catch(function() {});
-    })
-  );
+self.addEventListener('install', (event) => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    // one by one, so a missing optional file never blocks the install
+    await Promise.all(PRECACHE.map(async (url) => {
+      try {
+        const res = await fetch(url, { cache: 'reload' });
+        if (res && res.ok) await cache.put(url, res);
+      } catch (e) { /* offline or file not present: skip */ }
+    }));
+    await self.skipWaiting();
+  })());
 });
 
-self.addEventListener('activate', function(e) {
-  e.waitUntil(
-    caches.keys().then(function(names) {
-      return Promise.all(
-        names.filter(function(n) { return n !== CACHE; })
-             .map(function(n) { return caches.delete(n); })
-      );
-    }).then(function() { return self.clients.claim(); })
-  );
+self.addEventListener('activate', (event) => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)));
+    await self.clients.claim();
+  })());
 });
 
-self.addEventListener('fetch', function(e) {
-  const req = e.request;
+async function networkFirst(req) {
+  const cache = await caches.open(CACHE);
+  try {
+    const res = await Promise.race([
+      fetch(req),
+      new Promise((_, rej) => setTimeout(() => rej(new Error('slow')), 4000))
+    ]);
+    if (res && res.ok) {
+      cache.put('./index.html', res.clone());
+      cache.put('./', res.clone());
+    }
+    return res;
+  } catch (e) {
+    return (await cache.match('./index.html')) || (await cache.match('./')) || Response.error();
+  }
+}
+
+async function cacheFirst(req) {
+  const cache = await caches.open(CACHE);
+  const hit = await cache.match(req, { ignoreSearch: true });
+  if (hit) return hit;
+  try {
+    const res = await fetch(req);
+    if (res && res.ok) cache.put(req, res.clone());
+    return res;
+  } catch (e) {
+    return Response.error();
+  }
+}
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
   if (req.method !== 'GET') return;
-
-  // CDN resources (Chart.js, jsPDF, html2canvas) — cache-first so the app
-  // truly works offline after first load.
-  if (req.url.indexOf('cdn.jsdelivr.net') !== -1) {
-    e.respondWith(caches.match(req).then(function(hit) {
-      return hit || fetch(req).then(function(res) {
-        if (res && res.status === 200) {
-          const clone = res.clone();
-          caches.open(CACHE).then(function(c) { c.put(req, clone); });
-        }
-        return res;
-      }).catch(function() { return hit; });
-    }));
-    return;
+  const url = new URL(req.url);
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
+  const sameOrigin = url.origin === self.location.origin;
+  if (!sameOrigin && url.hostname !== CDN_HOST) return;
+  if (req.mode === 'navigate' || (sameOrigin && url.pathname.endsWith('/index.html'))) {
+    event.respondWith(networkFirst(req));
+  } else {
+    event.respondWith(cacheFirst(req));
   }
-
-  // Navigation requests — network-first with cache fallback to index.html.
-  if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(function(res) {
-      const clone = res.clone();
-      caches.open(CACHE).then(function(c) { c.put(req, clone); });
-      return res;
-    }).catch(function() {
-      return caches.match(req).then(function(hit) {
-        return hit || caches.match('./index.html');
-      });
-    }));
-    return;
-  }
-
-  // Everything else — cache-first with network fallback.
-  e.respondWith(caches.match(req).then(function(hit) {
-    return hit || fetch(req).then(function(res) {
-      if (res && res.status === 200 && res.type === 'basic') {
-        const clone = res.clone();
-        caches.open(CACHE).then(function(c) { c.put(req, clone); });
-      }
-      return res;
-    }).catch(function() { return hit; });
-  }));
 });
