@@ -3342,6 +3342,19 @@
     .backup-nudge button { width: auto; margin-top: 8px; }
     .seg-tabs button::before, .seg-tabs button::after, .app-sidebar .nav-icons button::before, .app-sidebar .nav-icons button::after { display: none !important; }
     .sidebar-close-btn { display: none !important; }
+
+    .pdf-opt { display: flex; align-items: center; gap: 10px; font-size: 0.82rem; color: var(--text-2); margin: 2px 0 14px; cursor: pointer; }
+    .pdf-opt input { width: 18px; height: 18px; flex: none; margin: 0; }
+    .pdf-multi { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .pdf-sub { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-2); margin-bottom: 10px; }
+    .pdf-multi-actions { display: flex; gap: 8px; margin-bottom: 10px; }
+    .pdf-multi-actions button { width: auto; margin: 0; }
+    .pdf-cust-list { max-height: 240px; overflow: auto; border: 1px solid var(--border); border-radius: var(--radius); padding: 6px 12px; margin-bottom: 12px; background: var(--surface-2); }
+    .pdf-chk { display: flex; align-items: center; gap: 10px; padding: 9px 0; font-size: 0.85rem; color: var(--text); border-bottom: 1px solid var(--border); cursor: pointer; }
+    .pdf-chk:last-child { border-bottom: none; }
+    .pdf-chk input { width: 18px; height: 18px; flex: none; margin: 0; }
+    .pdf-opt, .pdf-chk { text-transform: none !important; letter-spacing: 0 !important; font-weight: 600; }
+    .pdf-opt input[type="checkbox"], .pdf-chk input[type="checkbox"] { -webkit-appearance: checkbox !important; appearance: checkbox !important; accent-color: #10b981; width: 20px !important; height: 20px !important; min-width: 20px; padding: 0 !important; margin: 0 !important; background: transparent !important; border: none !important; box-shadow: none !important; flex: none; }
     /* ===== v2 wide screens: tablets and desktops ===== */
     @media (min-width: 641px) {
       .main-content { max-width: none; padding: 28px clamp(20px, 4vw, 56px) 72px; }
@@ -4140,6 +4153,8 @@
             </div>
           </div>
           <div class="card-body">
+            <div class="form-group"><label>👤 Customer / plan</label><select id="pdfPlanPicker"></select></div>
+            <label class="pdf-opt"><input type="checkbox" id="pdfSignToggle" checked /> ✍️ Add signature lines for seller and buyer</label>
             <div class="row-2col">
               <div class="form-group"><label>Start Date</label><input type="date" id="reportStartDate" /></div>
               <div class="form-group"><label>End Date</label><input type="date" id="reportEndDate" /></div>
@@ -4151,6 +4166,15 @@
             </div>
             <button id="downloadFullBtn" class="pdf-btn" style="margin-top:14px;">📥 Full History PDF</button>
             <button id="downloadRangeBtn" class="pdf-btn">📅 Date Range PDF</button>
+            <div class="pdf-multi">
+              <div class="pdf-sub">👥 Several customers (summary)</div>
+              <div class="pdf-multi-actions">
+                <button type="button" class="outline small-btn" id="pdfSelAll">Select all</button>
+                <button type="button" class="outline small-btn" id="pdfSelNone">None</button>
+              </div>
+              <div id="pdfCustList" class="pdf-cust-list"></div>
+              <button id="pdfSelectedBtn" class="pdf-btn">📋 Summary PDF for selected</button>
+            </div>
             <p style="font-size:0.7rem;margin-top:10px;color:var(--text-3);line-height:1.6;text-align:center;">
               PDF reports generate directly in your browser<br>
               <span style="color:var(--primary);font-weight:700;">Works completely offline</span>
@@ -4939,7 +4963,7 @@
       return { totalPaid: paid, finalBalance: hire - paid, lastHire: hire };
     }
 
-    function calcPortfolioStats() {
+    function calcPortfolioStats(onlyIds) {
       let totalContract = 0;
       let totalPaid = 0;
       let totalOutstanding = 0;
@@ -4948,6 +4972,7 @@
       let overdueCount = 0;
 
       for (const id in agreements) {
+        if (onlyIds && onlyIds.indexOf(id) === -1) continue;
         const ag = agreements[id];
         const hire = ag.totalHireAmount || 0;
         const { totalPaid: tp } = calcTotals(ag.records);
@@ -4976,7 +5001,7 @@
         activeCount,
         completedCount,
         overdueCount,
-        count: Object.keys(agreements).length
+        count: onlyIds ? onlyIds.filter(k => agreements[k]).length : Object.keys(agreements).length
       };
     }
 
@@ -6501,20 +6526,52 @@
       }
     });
     function renderPlanPicker() {
-      const sel = document.getElementById('payPlanPicker');
-      if (!sel) return;
       const ids = Object.keys(agreements);
-      sel.innerHTML = '';
-      ids.forEach(id => {
-        const ag = agreements[id];
-        const c = getPartyData(ag).customer;
-        const o = document.createElement('option');
-        o.value = id;
-        o.textContent = (c.name ? c.name + ' — ' : '') + ag.name + ' (owes ' + formatCurrency(Math.max(0, planBalance(ag))) + ')';
-        if (id === currentAgreementId) o.selected = true;
-        sel.appendChild(o);
+      const label = id => { const ag = agreements[id]; const c = getPartyData(ag).customer; return (c.name ? c.name + ' — ' : '') + ag.name; };
+      ['payPlanPicker', 'pdfPlanPicker'].forEach(function (sid) {
+        const sel = document.getElementById(sid);
+        if (!sel) return;
+        sel.innerHTML = '';
+        ids.forEach(id => {
+          const o = document.createElement('option');
+          o.value = id;
+          o.textContent = label(id) + (sid === 'payPlanPicker' ? ' (owes ' + formatCurrency(Math.max(0, planBalance(agreements[id]))) + ')' : '');
+          if (id === currentAgreementId) o.selected = true;
+          sel.appendChild(o);
+        });
       });
+      const list = document.getElementById('pdfCustList');
+      if (list) {
+        list.innerHTML = '';
+        ids.forEach(id => {
+          const row = document.createElement('label'); row.className = 'pdf-chk';
+          const cb = document.createElement('input'); cb.type = 'checkbox'; cb.value = id; cb.checked = !_pdfUnchecked.has(id);
+          const sp = document.createElement('span'); sp.textContent = label(id);
+          row.appendChild(cb); row.appendChild(sp); list.appendChild(row);
+        });
+      }
+      const sg = document.getElementById('pdfSignToggle');
+      if (sg) sg.checked = localStorage.getItem('pmPdfSign') !== '0';
     }
+    const _pdfUnchecked = new Set();
+    async function handleSelectedPDF() {
+      const ids = Object.keys(agreements).filter(id => !_pdfUnchecked.has(id));
+      if (!ids.length) { showToast('Tick at least one customer'); return; }
+      await generatePDF(buildPortfolioPDF(ids), 'PayPlan_Selected_' + new Date().toISOString().slice(0, 10) + '.pdf');
+    }
+    document.addEventListener('change', function (e) {
+      const el = e.target;
+      if (!el) return;
+      if (el.id === 'pdfPlanPicker' && agreements[el.value]) { switchAgreement(el.value); renderPlanPicker(); }
+      else if (el.id === 'pdfSignToggle') { localStorage.setItem('pmPdfSign', el.checked ? '1' : '0'); }
+      else if (el.closest && el.closest('#pdfCustList')) { if (el.checked) _pdfUnchecked.delete(el.value); else _pdfUnchecked.add(el.value); }
+    });
+    document.addEventListener('click', function (e) {
+      const id = e.target && e.target.id;
+      if (id === 'pdfSelAll') { _pdfUnchecked.clear(); renderPlanPicker(); }
+      else if (id === 'pdfSelNone') { Object.keys(agreements).forEach(k => _pdfUnchecked.add(k)); renderPlanPicker(); }
+      else if (id === 'pdfSelectedBtn') { handleSelectedPDF(); }
+    });
     function prepPayScreen() {
       renderPlanPicker();
       const ag = agreements[currentAgreementId];
@@ -6920,6 +6977,20 @@
       setTimeout(function() { URL.revokeObjectURL(url); }, 4000);
     }
 
+    function avoidSplitBlocks(container) {
+      var pagePx = Math.floor(794 * 297 / 210);
+      var base = container.getBoundingClientRect().top;
+      container.querySelectorAll('.keep-together').forEach(function (el) {
+        var top = el.getBoundingClientRect().top - base;
+        var h = el.offsetHeight;
+        var pageStart = Math.floor(top / pagePx) * pagePx;
+        if (h < pagePx && top + h > pageStart + pagePx - 8) {
+          var cur = parseFloat(window.getComputedStyle(el).marginTop) || 0;
+          el.style.marginTop = (cur + (pageStart + pagePx - top) + 28) + 'px';
+        }
+      });
+    }
+
     async function generatePDF(htmlContent, fileName) {
       if (typeof window.jspdf === 'undefined' || typeof window.html2canvas === 'undefined') {
         showToast('⚠️ Using browser print fallback (Save as PDF)');
@@ -6947,6 +7018,7 @@
         document.body.appendChild(container);
 
         await new Promise(function(r) { setTimeout(r, 250); });
+        avoidSplitBlocks(container);
 
         var canvas = await html2canvas(container, {
           scale: 2,
@@ -7129,6 +7201,14 @@
         '.footer{margin-top:40px;padding-top:16px;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;font-size:9px;color:#94a3b8;letter-spacing:0.08em;text-transform:uppercase;font-weight:600}' +
         '.footer .brand-mark{color:#10b981;font-weight:800}' +
         '.empty-state{padding:40px 20px;text-align:center;background:#f8fafc;border-radius:12px;color:#94a3b8;font-size:12px}' +
+        '.keep-together{page-break-inside:avoid;break-inside:avoid}' +
+        '.sig-wrap{margin-top:36px}' +
+        '.sig-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:6px}' +
+        '.sig-line{height:60px;border-bottom:1.5px solid #0f172a}' +
+        '.sig-role{font-size:9px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:#64748b;margin-top:7px}' +
+        '.sig-name{font-size:12px;font-weight:700;color:#0f172a;margin-top:2px}' +
+        '.sig-date{font-size:10px;color:#64748b;margin-top:14px;display:flex;align-items:flex-end;gap:6px}' +
+        '.sig-date .dl{flex:1;border-bottom:1px solid #94a3b8;height:12px}' +
         '</style></head><body>' +
         '<div class="page">' +
 
@@ -7200,6 +7280,15 @@
             '<div class="empty-state">No payment records in this report.</div>'
           ) +
 
+          (localStorage.getItem('pmPdfSign') !== '0' ?
+            '<div class="sig-wrap keep-together">' +
+              '<div class="section-label"><span class="dot"></span> Signatures</div>' +
+              '<div class="sig-grid">' +
+                '<div><div class="sig-line"></div><div class="sig-role">Seller</div><div class="sig-name">' + escapeHtml(seller) + '</div><div class="sig-date">Date <span class="dl"></span></div></div>' +
+                '<div><div class="sig-line"></div><div class="sig-role">Buyer</div><div class="sig-name">' + escapeHtml(buyer) + '</div><div class="sig-date">Date <span class="dl"></span></div></div>' +
+              '</div>' +
+            '</div>' : '') +
+
           '<div class="footer">' +
             '<span><span class="brand-mark">' + escapeHtml(businessInfo.name || 'PayPlan Ledger') + '</span> · Powered by PayPlan Ledger</span>' +
             '<span>' + records.length + ' record' + (records.length === 1 ? '' : 's') + ' · Page 1</span>' +
@@ -7208,8 +7297,8 @@
         '</div></body></html>';
     }
 
-    function buildPortfolioPDF() {
-      const stats = calcPortfolioStats();
+    function buildPortfolioPDF(onlyIds) {
+      const stats = calcPortfolioStats(onlyIds);
       const now = new Date();
       const generated = now.toLocaleString('en-US', {
         year: 'numeric', month: 'short', day: 'numeric',
@@ -7219,6 +7308,7 @@
 
       const rows = [];
       for (const id in agreements) {
+        if (onlyIds && onlyIds.indexOf(id) === -1) continue;
         const ag = agreements[id];
         const hire = ag.totalHireAmount || 0;
         const { totalPaid } = calcTotals(ag.records);
@@ -7345,7 +7435,7 @@
           '</div>' +
 
           '<div class="doc-title">Customer Balance Summary</div>' +
-          '<div class="doc-sub">All agreements · Sorted by outstanding balance</div>' +
+          '<div class="doc-sub">' + (onlyIds && onlyIds.length < Object.keys(agreements).length ? 'Selected customers' : 'All agreements') + ' · Sorted by outstanding balance</div>' +
 
           '<div class="summary-grid">' +
             '<div class="sum-card count">' +
@@ -7877,6 +7967,7 @@
         if (typeof prepPayScreen === 'function') prepPayScreen();
       }
       if (sectionId === 'agreements') { loadScheduleIntoForm(); }
+      if (sectionId === 'pdf') { renderPlanPicker(); }
 
       closeSidebarIfMobile();
 
