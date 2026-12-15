@@ -17,26 +17,20 @@
   <link rel="manifest" href="./manifest.json" />
 
   <script>
-    (function() {
-      var s = document.createElement('script');
-      s.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js';
-      s.defer = true;
-      s.onload = function() { window.__chartReady = true; if (window.__chartReadyCallback) window.__chartReadyCallback(); };
-      s.onerror = function() {};
-      document.head.appendChild(s);
-    })();
-
-    (function() {
-      var j = document.createElement('script');
-      j.src = 'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js';
-      j.defer = true;
-      document.head.appendChild(j);
-
-      var h = document.createElement('script');
-      h.src = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
-      h.defer = true;
-      document.head.appendChild(h);
-    })();
+    function loadLib(sources, done) {
+      var i = 0;
+      (function next() {
+        if (i >= sources.length) return;
+        var s = document.createElement('script');
+        s.src = sources[i++];
+        s.onload = function() { if (done) done(); };
+        s.onerror = function() { s.remove(); next(); };
+        document.head.appendChild(s);
+      })();
+    }
+    loadLib(['./lib/chart.umd.min.js', 'https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js'], function() { window.__chartReady = true; if (window.__chartReadyCallback) window.__chartReadyCallback(); });
+    loadLib(['./lib/jspdf.umd.min.js', 'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js']);
+    loadLib(['./lib/html2canvas.min.js', 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js']);
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function() {
@@ -3318,31 +3312,52 @@
     .seg-tabs button { flex: 1; width: auto; margin: 0; padding: 9px 10px; font-size: 0.82rem; font-weight: 700; border-radius: 11px; background: transparent; color: var(--text-2); border: none; box-shadow: none; cursor: pointer; font-family: inherit; }
     .seg-tabs button.active { background: var(--primary-gradient); color: #fff; }
     .contact-badge.wa { background: rgba(37, 211, 102, 0.12); border: 1px solid rgba(37, 211, 102, 0.4); color: #16a34a; }
-    @media (max-width: 900px) {
-      .app-sidebar { top: auto; left: 0; right: 0; bottom: 0; width: 100%; height: calc(66px + env(safe-area-inset-bottom, 0px)); flex-direction: row; justify-content: center; padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); border-right: none; border-top: 1px solid var(--border); transform: none !important; overflow: visible; }
+    @media (max-width: 640px) {
+      .app-sidebar { top: auto; left: 0; right: 0; bottom: 0; width: 100%; height: calc(54px + env(safe-area-inset-bottom, 0px)); flex-direction: row; justify-content: center; padding: 4px 6px calc(4px + env(safe-area-inset-bottom, 0px)); border-right: none; border-top: 1px solid var(--border); transform: none !important; overflow: visible; }
       .app-sidebar .logo, .app-sidebar .sidebar-close-btn, .app-sidebar .sidebar-footer { display: none !important; }
-      .app-sidebar .nav-icons { flex-direction: row; justify-content: space-around; align-items: stretch; width: 100%; max-width: 560px; padding: 0; gap: 2px; }
-      .app-sidebar .nav-icons button { flex: 1; width: auto; padding: 6px 0; gap: 3px; border-radius: 12px; }
-      .app-sidebar .nav-icons button.nav-pay, .app-sidebar .nav-icons button.nav-pay:hover { flex: 0 0 64px; margin-top: -20px; border-radius: 18px; background: var(--primary-gradient); color: #fff; box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4); padding: 9px 0 7px; }
-      .app-sidebar .nav-icons button.nav-pay.active { outline: 3px solid var(--bg-elevated); }
+      .app-sidebar .nav-icons { flex-direction: row; justify-content: space-around; align-items: stretch; width: 100%; max-width: 520px; padding: 0; gap: 2px; }
+      .app-sidebar .nav-icons button { flex: 1; width: auto; padding: 4px 0; gap: 2px; border-radius: 10px; }
+      .app-sidebar .nav-icons button .nav-svg { width: 18px; height: 18px; stroke-width: 1.9; }
+      .app-sidebar .nav-icons button .nav-icon-label { font-size: 0.56rem; }
+      .app-sidebar .nav-icons button.nav-pay, .app-sidebar .nav-icons button.nav-pay:hover { flex: 0 0 52px; margin-top: -12px; border-radius: 15px; background: var(--primary-gradient); color: #fff; box-shadow: 0 6px 14px rgba(16, 185, 129, 0.38); padding: 7px 0 5px; }
+      .app-sidebar .nav-icons button.nav-pay .nav-svg { width: 20px; height: 20px; }
+      .app-sidebar .nav-icons button.nav-pay.active { outline: 2px solid var(--bg-elevated); }
       .floating-menu-btn { display: none !important; }
       #sidebarBackdrop { display: none !important; }
-      .main-content, body.sidebar-closed .main-content { margin-left: 0 !important; padding-left: 16px; padding-right: 16px; padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
+      .main-content, body.sidebar-closed .main-content { margin-left: 0 !important; padding-left: 16px; padding-right: 16px; padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
       body.sidebar-closed .sticky-header .greeting { padding-left: 0 !important; }
-      .toast-container { bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }
+      .toast-container { bottom: calc(66px + env(safe-area-inset-bottom, 0px)); }
     }
   
+
+    /* ===== v2 components (restored) ===== */
     .hist-meta { font-size: 0.66rem; color: var(--text-3); font-weight: 500; margin-top: 2px; }
     .wa-row { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .fee-row { margin-top: 6px; }
     #receiptText { white-space: pre-wrap; text-align: left; font-size: 0.82rem; line-height: 1.6; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; margin: 8px 0 14px; max-height: 42vh; overflow: auto; -webkit-user-select: text; user-select: text; color: var(--text); }
+    #receiptModal .modal-buttons { flex-direction: column; gap: 8px; }
+    #receiptModal .modal-buttons button { width: 100%; }
     .backup-nudge { display: none; margin-bottom: 12px; padding: 12px 14px; border-radius: var(--radius); background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.4); font-size: 0.8rem; line-height: 1.5; color: var(--text); }
     .backup-nudge.show { display: block; }
     .backup-nudge button { width: auto; margin-top: 8px; }
-    .cloud-status { font-size: 0.74rem; color: var(--text-3); margin-top: 8px; line-height: 1.5; }
-      #receiptModal .modal-buttons { flex-direction: column; gap: 8px; }
-    #receiptModal .modal-buttons button { width: 100%; }
-      .seg-tabs button::before, .seg-tabs button::after, .app-sidebar .nav-icons button::before, .app-sidebar .nav-icons button::after { display: none !important; }
+    .seg-tabs button::before, .seg-tabs button::after, .app-sidebar .nav-icons button::before, .app-sidebar .nav-icons button::after { display: none !important; }
+    .sidebar-close-btn { display: none !important; }
+    /* ===== v2 wide screens: tablets and desktops ===== */
+    @media (min-width: 641px) {
+      .main-content { max-width: none; padding: 28px clamp(20px, 4vw, 56px) 72px; }
+      .main-content > .sticky-header, .main-content > .section { width: 100%; max-width: 780px; margin-left: auto; margin-right: auto; }
+      #section-payment > .card, #section-customers > .card { max-width: 780px; }
+    }
+    @media (min-width: 1100px) {
+      .main-content > .sticky-header, .main-content > .section { max-width: 1140px; }
+      #section-dashboard.active, #section-settings.active, #section-agreements.active { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
+      #section-customers.active { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(0, 2fr); gap: 18px; align-items: start; }
+      #section-dashboard.active > *, #section-settings.active > *, #section-agreements.active > *, #section-customers.active > * { margin: 0 !important; }
+      #section-dashboard > .backup-nudge, #section-dashboard > #todayCollectionsCard, #section-dashboard > #card-dashboard-chart,
+      #section-agreements > .seg-tabs, #section-customers > .seg-tabs { grid-column: 1 / -1; }
+      #section-payment > .card { margin-left: auto; margin-right: auto; max-width: 700px; }
+      .main-content { padding-left: clamp(40px, 5vw, 80px); padding-right: clamp(40px, 5vw, 80px); }
+    }
   </style>
 </head>
 <body>
@@ -3827,7 +3842,7 @@
       </div>
 
       <div class="section active" id="section-dashboard">
-        <div class="backup-nudge" id="backupNudge"><strong>💾 Back up your records</strong><br><span id="backupNudgeText"></span><br><button type="button" class="small-btn" onclick="backupNudgeAction()">Back up now</button></div>
+        <div class="backup-nudge" id="backupNudge"><strong>💾 Back up your records</strong><br><span id="backupNudgeText"></span><br><button type="button" class="small-btn" onclick="backupNudgeAction()">Save backup file</button></div>
         <div class="today-collections-card" id="todayCollectionsCard">
           <div class="tc-header">
             <div class="tc-title"><span>📅</span> Today's Collections</div>
@@ -4264,32 +4279,6 @@
             </div>
             <button id="saveCurrencyBtn" class="outline small-btn" style="width:auto;">💾 Apply Currency</button>
             <button type="button" class="outline small-btn" style="width:auto;margin-left:8px;" onclick="toggleTheme()">🌗 Light / dark</button>
-          </div>
-        </div>
-
-        <div class="card" id="card-settings-cloud">
-          <div class="card-header">
-            <h2><span class="card-icon">☁️</span> Cloud backup (Google Sheets)</h2>
-            <div class="header-actions">
-              <span class="toggle-icon" onclick="event.stopPropagation();this.closest('.card').classList.toggle('collapsed')">▼</span>
-            </div>
-          </div>
-          <div class="card-body">
-            <p class="cloud-status" style="margin:0 0 12px;">Saves your records to your own Google Sheet after every change, and keeps a readable list of plans and payments there.</p>
-            <div class="form-group"><label>🔗 Web app URL</label><input type="url" id="cloudUrl" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" /></div>
-            <div class="form-group"><label>🔑 Secret key</label><input type="text" id="cloudKey" placeholder="The same key you set in the script" autocomplete="off" /></div>
-            <button id="cloudSaveBtn" class="outline small-btn" style="width:auto;">💾 Save settings</button>
-            <button id="cloudNowBtn" class="small-btn" style="width:auto;margin-top:8px;">☁️ Back up now</button>
-            <button id="cloudRestoreBtn" class="outline small-btn" style="width:auto;margin-top:8px;">⬇️ Restore from cloud</button>
-            <button id="cloudCopyScriptBtn" class="outline small-btn" style="width:auto;margin-top:8px;">📋 Copy Apps Script</button>
-            <div class="cloud-status" id="cloudStatus"></div>
-            <div class="cloud-status" style="margin-top:12px;">
-              <strong>Set up once:</strong><br>
-              1. Create a Google Sheet, then open Extensions → Apps Script.<br>
-              2. Tap "Copy Apps Script" here, paste it over the old code, and change CHANGE-THIS-KEY to your own secret. Save.<br>
-              3. Deploy → New deployment → Web app. Run as: Me. Who has access: Anyone. Deploy and copy the Web app URL.<br>
-              4. Paste the URL and your secret above, tap Save settings, then Back up now.
-            </div>
           </div>
         </div>
 
@@ -5621,7 +5610,6 @@
         if (Date.now() - _storageWarnAt > 10000) { _storageWarnAt = Date.now(); showToast('⚠️ Phone storage is full. Changes may not be saved. Download a backup now.'); }
         return;
       }
-      if (typeof scheduleCloudBackup === 'function') scheduleCloudBackup();
     }
     function loadAgreements() {
       const raw = localStorage.getItem('pmAgreements');
@@ -7503,107 +7491,18 @@
     }
 
     // ============================================================
-    //  v2: Google Sheets cloud backup + backup reminder
+    //  v2: backup reminder (everything stays on the device)
     // ============================================================
-    const CLOUD_SCRIPT = "// PayPlan Ledger cloud backup\n// Paste this into Extensions > Apps Script in your Google Sheet, change SECRET, then Deploy as a Web app.\nvar SECRET = 'CHANGE-THIS-KEY';\nvar CHUNK = 45000;\n\nfunction doPost(e) {\n  try {\n    var data = JSON.parse(e.postData.contents);\n    if (data.key !== SECRET) return out({ ok: false, error: 'Wrong key' });\n    if (data.action === 'backup') {\n      saveBackup(data.backup);\n      if (data.rows) writeReadable(data.rows);\n      return out({ ok: true });\n    }\n    return out({ ok: false, error: 'Unknown action' });\n  } catch (err) {\n    return out({ ok: false, error: String(err) });\n  }\n}\n\nfunction doGet(e) {\n  try {\n    if (!e.parameter || e.parameter.key !== SECRET) return out({ ok: false, error: 'Wrong key' });\n    if (e.parameter.action === 'latest') return out({ ok: true, backup: loadBackup() });\n    return out({ ok: true, message: 'PayPlan Ledger backup is running' });\n  } catch (err) {\n    return out({ ok: false, error: String(err) });\n  }\n}\n\nfunction out(o) {\n  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);\n}\n\nfunction sheet(name) {\n  var ss = SpreadsheetApp.getActiveSpreadsheet();\n  return ss.getSheetByName(name) || ss.insertSheet(name);\n}\n\nfunction saveBackup(b) {\n  var s = sheet('Backup_Data');\n  var today = new Date().toISOString().substring(0, 10);\n  var prev = String(s.getRange(1, 2).getValue() || '');\n  if (prev.indexOf('v1|') === 0 && prev.substring(3, 13) !== today && s.getLastRow() > 1) {\n    var p = sheet('Backup_Previous_Day');\n    p.clear();\n    var old = s.getRange(1, 1, s.getLastRow(), 2).getValues();\n    p.getRange(1, 1, old.length, 2).setValues(old);\n  }\n  var text = JSON.stringify(b);\n  var parts = [];\n  for (var i = 0; i < text.length; i += CHUNK) parts.push([text.substring(i, i + CHUNK), '']);\n  s.clear();\n  s.getRange(1, 1, 1, 2).setValues([['Saved at', 'v1|' + new Date().toISOString()]]);\n  s.getRange(2, 1, parts.length, 2).setValues(parts);\n}\n\nfunction loadBackup() {\n  var s = sheet('Backup_Data');\n  var n = s.getLastRow();\n  if (n < 2) return null;\n  var vals = s.getRange(2, 1, n - 1, 1).getValues();\n  var text = '';\n  for (var i = 0; i < vals.length; i++) text += vals[i][0];\n  return JSON.parse(text);\n}\n\nfunction writeReadable(rows) {\n  fill(sheet('Plans'), rows.plans);\n  fill(sheet('Payments'), rows.payments);\n}\n\nfunction fill(s, table) {\n  s.clear();\n  if (!table || !table.length) return;\n  s.getRange(1, 1, table.length, table[0].length).setValues(table);\n  s.getRange(1, 1, 1, table[0].length).setFontWeight('bold');\n  s.setFrozenRows(1);\n}\n";
-    function cloudCfg() { return { url: (localStorage.getItem('pmCloudUrl') || '').trim(), key: (localStorage.getItem('pmCloudKey') || '').trim() }; }
-    function setCloudStatus(m) { const el = document.getElementById('cloudStatus'); if (el) el.textContent = m; }
-    function buildBackupObject(forCloud) {
-      const bi = Object.assign({}, businessInfo || {});
-      if (forCloud) delete bi.logo;
-      return { version: 1, app: 'PayPlan Ledger', timestamp: new Date().toISOString(), deviceId: getDeviceId(), agreements: agreements, currentAgreementId: currentAgreementId, currencySymbol: currentCurrencySymbol, theme: document.body.classList.contains('dark') ? 'dark' : 'light', businessInfo: bi };
-    }
-    function buildSheetRows() {
-      const plans = [['Customer', 'Phone', 'Plan', 'Contract', 'Paid', 'Balance', 'Next due', 'Installment']];
-      const payments = [['Customer', 'Plan', 'Date', 'Amount paid', 'Method', 'Reference', 'Note']];
-      for (const id in agreements) {
-        const ag = agreements[id], c = getPartyData(ag).customer, s = ag.schedule || {};
-        const paid = calcTotals(ag.records || []).totalPaid;
-        plans.push([c.name || '', c.phone || '', ag.name || '', ag.totalHireAmount || 0, paid, (ag.totalHireAmount || 0) - paid, s.nextDueDate || '', s.installmentAmount || '']);
-        for (const r of (ag.records || [])) payments.push([c.name || '', ag.name || '', r.date, r.amountPaid, r.method || '', r.ref || '', r.charge ? 'Late fee ' + r.charge : '']);
-      }
-      return { plans, payments };
-    }
-    async function pushCloudBackup(silent) {
-      const cfg = cloudCfg();
-      if (!cfg.url || !cfg.key) { if (!silent) showToast('Add your Web app URL and secret key first'); return false; }
-      setCloudStatus('Backing up…');
-      try {
-        const res = await fetch(cfg.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ key: cfg.key, action: 'backup', backup: buildBackupObject(true), rows: buildSheetRows() }) });
-        const j = await res.json();
-        if (!j.ok) throw new Error(j.error || 'Rejected');
-        localStorage.setItem('pmLastBackup', new Date().toISOString());
-        setCloudStatus('Last cloud backup: ' + new Date().toLocaleString());
-        updateBackupNudge();
-        if (!silent) showToast('☁️ Backed up to Google Sheets');
-        return true;
-      } catch (e) {
-        setCloudStatus('Cloud backup failed: ' + (e.message || e) + '. Check internet, URL and secret key.');
-        if (!silent) showToast('❌ Cloud backup failed');
-        return false;
-      }
-    }
-    let _cloudTimer = null;
-    function scheduleCloudBackup() {
-      const cfg = cloudCfg();
-      if (!cfg.url || !cfg.key) return;
-      clearTimeout(_cloudTimer);
-      _cloudTimer = setTimeout(() => pushCloudBackup(true), 20000);
-    }
-    async function restoreFromCloud() {
-      const cfg = cloudCfg();
-      if (!cfg.url || !cfg.key) { showToast('Add your Web app URL and secret key first'); return; }
-      setCloudStatus('Fetching backup…');
-      try {
-        const res = await fetch(cfg.url + (cfg.url.indexOf('?') > -1 ? '&' : '?') + 'action=latest&key=' + encodeURIComponent(cfg.key));
-        const j = await res.json();
-        if (!j.ok || !j.backup) throw new Error(j.error || 'No backup found yet');
-        setCloudStatus('');
-        importBackupObject(j.backup);
-      } catch (e) {
-        setCloudStatus('Restore failed: ' + (e.message || e));
-        showToast('❌ Restore failed');
-      }
-    }
-    function loadCloudSettings() {
-      const cfg = cloudCfg();
-      const u = document.getElementById('cloudUrl'), k = document.getElementById('cloudKey');
-      if (u) u.value = cfg.url; if (k) k.value = cfg.key;
-      const lb = localStorage.getItem('pmLastBackup');
-      setCloudStatus(lb ? 'Last backup: ' + new Date(lb).toLocaleString() : 'No backup yet.');
-    }
     function updateBackupNudge() {
       const el = document.getElementById('backupNudge'); if (!el) return;
       const has = Object.keys(agreements || {}).some(id => (agreements[id].records || []).length || getPartyData(agreements[id]).customer.name);
       const lb = localStorage.getItem('pmLastBackup');
       const days = lb ? Math.floor((Date.now() - new Date(lb).getTime()) / 86400000) : null;
-      const show = has && (days === null || days >= 7);
-      el.classList.toggle('show', !!show);
+      el.classList.toggle('show', !!(has && (days === null || days >= 7)));
       const tx = document.getElementById('backupNudgeText');
-      if (tx) tx.textContent = days === null ? 'You have not backed up yet. If this phone is lost or reset, your records are gone.' : 'Last backup was ' + days + ' days ago.';
+      if (tx) tx.textContent = days === null ? 'You have not saved a backup file yet. If this device is lost or cleared, your records are gone.' : 'Your last backup file was saved ' + days + ' days ago.';
     }
-    function backupNudgeAction() {
-      const cfg = cloudCfg();
-      if (cfg.url && cfg.key) pushCloudBackup(false); else exportBackup();
-    }
-    document.addEventListener('click', function (e) {
-      const id = e.target && e.target.id;
-      if (id === 'cloudSaveBtn') {
-        localStorage.setItem('pmCloudUrl', document.getElementById('cloudUrl').value.trim());
-        localStorage.setItem('pmCloudKey', document.getElementById('cloudKey').value.trim());
-        showToast('Cloud settings saved');
-      } else if (id === 'cloudNowBtn') {
-        localStorage.setItem('pmCloudUrl', document.getElementById('cloudUrl').value.trim());
-        localStorage.setItem('pmCloudKey', document.getElementById('cloudKey').value.trim());
-        pushCloudBackup(false);
-      } else if (id === 'cloudRestoreBtn') {
-        localStorage.setItem('pmCloudUrl', document.getElementById('cloudUrl').value.trim());
-        localStorage.setItem('pmCloudKey', document.getElementById('cloudKey').value.trim());
-        restoreFromCloud();
-      } else if (id === 'cloudCopyScriptBtn') {
-        try { navigator.clipboard.writeText(CLOUD_SCRIPT).then(() => showToast('Script copied. Paste it into Apps Script.')); } catch (err) { showToast('Could not copy'); }
-      }
-    });
+    function backupNudgeAction() { exportBackup(); }
     window.addEventListener('load', () => setTimeout(updateBackupNudge, 1500));
 
     function exportBackup() {
@@ -7892,16 +7791,9 @@
     function closeSidebarIfMobile() { /* phones use a permanent bottom tab bar */ }
 
     function restoreSidebarState() {
-      const isHidden = localStorage.getItem('pmSidebarHidden') === 'true';
-      if (isHidden && window.innerWidth > 900) {
-        appSidebar.classList.add('sidebar-hidden');
-        document.body.classList.add('sidebar-closed');
-        floatingMenuBtn.classList.add('visible');
-      } else {
-        appSidebar.classList.remove('sidebar-hidden');
-        document.body.classList.remove('sidebar-closed');
-        floatingMenuBtn.classList.remove('visible');
-      }
+      appSidebar.classList.remove('sidebar-hidden');
+      document.body.classList.remove('sidebar-closed');
+      floatingMenuBtn.classList.remove('visible');
     }
 
     function openFullscreen(elementId, title) {
@@ -7973,7 +7865,6 @@
         renderHistoryTable(agreements[currentAgreementId].records);
       }
       if (sectionId === 'settings') {
-        if (typeof loadCloudSettings === 'function') loadCloudSettings();
         updateRecoveryTimestampDisplay();
         updateInstallStatusUI();
         loadBusinessInfo();
